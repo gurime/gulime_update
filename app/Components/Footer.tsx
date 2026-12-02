@@ -1,0 +1,77 @@
+import Image from "next/image";
+import Link from "next/link";
+
+const footerGroups = [
+{
+title: "Customer Service",
+links: [
+{ label: "Help Center", href: "/help" },
+{ label: "Contact Us", href: "/contact" },
+{ label: "Track an Order", href: "/help/orders" },
+{ label: "Returns & Refunds", href: "/help/returns" },
+{ label: "Shipping & Delivery", href: "/help/shipping" },
+],
+},
+{
+title: "About Gulime",
+links: [
+{ label: "Our Story", href: "/about" },
+{ label: "Careers", href: "/careers" },
+{ label: "Sell on Gulime", href: "/sell" },
+{ label: "Privacy", href: "/privacy" },
+{ label: "Terms", href: "/terms" },
+],
+},
+];
+
+export default function Footer() {
+return (
+<footer className="bg-[#073b32] text-white">
+<a
+href="#top"
+className="block bg-[#0b5144] px-4 py-3 text-center text-sm font-medium text-white/90 transition hover:bg-[#0e5e4f] hover:text-white"
+>
+Back to top
+</a>
+
+<div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
+<div>
+<Link href="/" aria-label="Gulime home" className="inline-block">
+<Image
+src="/images/Gulime_logo.png"
+alt="Gulime"
+width={996}
+height={237}
+className="h-auto w-40"
+/>
+</Link>
+<p className="mt-4 max-w-xs text-sm leading-6 text-white/70">
+Discover more of what you love, all in one marketplace.
+</p>
+</div>
+
+{footerGroups.map((group) => (
+<nav key={group.title} aria-label={group.title}>
+<h2 className="mb-4 text-base font-bold">{group.title}</h2>
+<ul className="space-y-2.5">
+{group.links.map((link) => (
+<li key={link.href}>
+<Link
+href={link.href}
+className="text-sm text-white/70 transition hover:text-emerald-300"
+>
+{link.label}
+</Link>
+</li>
+))}
+</ul>
+</nav>
+))}
+</div>
+
+<div className="border-t border-white/15 px-6 py-5 text-center text-xs text-white/60">
+© Gulime. All rights reserved.
+</div>
+</footer>
+);
+}
