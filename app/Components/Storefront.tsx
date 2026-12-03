@@ -1,0 +1,440 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useState } from "react";
+import {
+ArrowRight,
+Check,
+LoaderCircle,
+PackageCheck,
+ShoppingBag,
+Sparkles,
+} from "lucide-react";
+import { addProductToCart } from "../utils/cart";
+import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
+
+type StoreCategory = {
+id: string;
+name: string;
+slug: string;
+description: string | null;
+};
+
+type StoreProduct = {
+id: string;
+category_id: string | null;
+name: string;
+slug: string;
+description: string | null;
+price: number;
+inventory_count: number;
+image_url: string | null;
+is_active: boolean;
+};
+
+function formatPrice(price: number) {
+return new Intl.NumberFormat("en-US", {
+style: "currency",
+currency: "USD",
+}).format(price);
+}
+
+export default function Storefront() {
+const router = useRouter();
+const searchParams = useSearchParams();
+const [categories, setCategories] = useState<StoreCategory[]>([]);
+const [products, setProducts] = useState<StoreProduct[]>([]);
+const [loading, setLoading] = useState(hasSupabaseConfig());
+const [error, setError] = useState<string | null>(null);
+const [pendingProductId, setPendingProductId] = useState<string | null>(null);
+const [notice, setNotice] = useState<string | null>(null);
+const activeCategory = searchParams.get("category") ?? "";
+const search = searchParams.get("search")?.trim() ?? "";
+const supabaseConfigured = hasSupabaseConfig();
+
+useEffect(() => {
+if (!supabaseConfigured) return;
+
+let isMounted = true;
+const supabase = createClient();
+
+const loadCatalog = async () => {
+const [categoryResult, productResult] = await Promise.all([
+supabase
+.from("categories")
+.select("id, name, slug, description")
+.order("name"),
+supabase
+.from("products")
+.select(
+"id, category_id, name, slug, description, price, inventory_count, image_url, is_active",
+)
+.eq("is_active", true)
+.order("created_at", { ascending: false }),
+]);
+
+if (!isMounted) return;
+
+if (categoryResult.error || productResult.error) {
+const queryError = categoryResult.error ?? productResult.error;
+console.error("Could not load the product catalog.", queryError);
+setError("We couldn't load the catalog. Please try again later.");
+} else {
+setCategories((categoryResult.data ?? []) as StoreCategory[]);
+setProducts((productResult.data ?? []) as StoreProduct[]);
+}
+
+setLoading(false);
+};
+
+void loadCatalog().catch((loadError: unknown) => {
+if (!isMounted) return;
+console.error("Could not load the product catalog.", loadError);
+setError("We couldn't load the catalog. Please try again later.");
+setLoading(false);
+});
+
+return () => {
+isMounted = false;
+};
+}, [supabaseConfigured]);
+
+const filteredProducts = useMemo(() => {
+const normalizedSearch = search.toLocaleLowerCase();
+
+return products.filter((product) => {
+const category = categories.find(
+(candidate) => candidate.id === product.category_id,
+);
+const matchesCategory =
+!activeCategory || category?.slug === activeCategory;
+const searchableText = [
+product.name,
+product.description ?? "",
+category?.name ?? "",
+]
+.join(" ")
+.toLocaleLowerCase();
+
+return matchesCategory && searchableText.includes(normalizedSearch);
+});
+}, [activeCategory, categories, products, search]);
+
+const addToCart = async (product: StoreProduct) => {
+setPendingProductId(product.id);
+setNotice(null);
+
+try {
+const result = await addProductToCart(product.id, 1, product.inventory_count);
+if (result === "sign-in-required") {
+router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
+return;
+}
+if (result === "insufficient-stock") {
+setNotice("You’ve reached the available stock for this item.");
+return;
+}
+
+setNotice(`${product.name} added to your cart.`);
+} catch (addError: unknown) {
+console.error("Could not add the product to the cart.", addError);
+setNotice("We couldn't add that item. Please try again.");
+} finally {
+setPendingProductId(null);
+}
+};
+
+const activeCategoryName = categories.find(
+(category) => category.slug === activeCategory,
+)?.name;
+const catalogError =
+error ?? (!supabaseConfigured ? "The product catalog is not connected yet." : null);
+const catalogHref = (categorySlug?: string) => {
+const params = new URLSearchParams();
+if (search) params.set("search", search);
+if (categorySlug) params.set("category", categorySlug);
+const query = params.toString();
+return `/${query ? `?${query}` : ""}#products`;
+};
+
+return (
+<div className="min-h-full bg-[#f7f8f5]">
+<section className="relative isolate overflow-hidden bg-[#073b32] text-white">
+<div
+aria-hidden="true"
+className="absolute -right-28 -top-40 size-120 rounded-full bg-emerald-400/15 blur-3xl"
+/>
+<div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
+<div className="max-w-2xl">
+<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
+<Sparkles aria-hidden="true" className="size-4" />
+A better way to shop
+</span>
+<h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
+Find a little more of what you love.
+</h1>
+<p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
+Thoughtful everyday finds, easy to browse and all in one place.
+Start with our demo collection while the shelves get stocked.
+</p>
+<div className="mt-8 flex flex-wrap gap-3">
+<a
+href="#products"
+className="inline-flex items-center gap-2 rounded-lg bg-[#20c979] px-5 py-3 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
+>
+Shop the collection
+<ArrowRight aria-hidden="true" className="size-4" />
+</a>
+<Link
+href="/cart"
+className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+>
+<ShoppingBag aria-hidden="true" className="size-4" />
+View your cart
+</Link>
+</div>
+<div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75">
+<span className="inline-flex items-center gap-2">
+<PackageCheck
+aria-hidden="true"
+className="size-4 text-emerald-300"
+/>
+Inventory-aware shopping
+</span>
+<span className="inline-flex items-center gap-2">
+<Check
+aria-hidden="true"
+className="size-4 text-emerald-300"
+/>
+Save items for later
+</span>
+</div>
+</div>
+<div className="hidden justify-self-end lg:block">
+<div className="grid w-100 grid-cols-2 gap-4">
+<div className="rounded-3xl bg-[#d6efe1] p-5 text-emerald-950">
+<p className="text-sm font-semibold">Discover</p>
+<p className="mt-12 text-3xl font-semibold">Good finds.</p>
+<p className="mt-2 text-sm text-emerald-900/70">
+Across the categories you love.
+</p>
+</div>
+<div className="mt-10 rounded-3xl bg-[#f4d8ad] p-5 text-amber-950">
+<p className="text-sm font-semibold">Shop easy</p>
+<p className="mt-12 text-3xl font-semibold">Your way.</p>
+<p className="mt-2 text-sm text-amber-950/70">
+Keep your favorites close.
+</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+<div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+<div>
+<p className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-800">
+Browse departments
+</p>
+<h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
+What are you shopping for?
+</h2>
+</div>
+{search && (
+<p className="text-sm text-slate-600">
+Search results for{" "}
+<span className="font-semibold text-slate-900">“{search}”</span>
+</p>
+)}
+</div>
+
+<div className="mt-6 flex gap-2 overflow-x-auto pb-2">
+<Link
+href={catalogHref()}
+aria-current={!activeCategory ? "page" : undefined}
+className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+activeCategory
+? "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+: "bg-[#073b32] text-white"
+}`}
+>
+All departments
+</Link>
+{categories.map((category) => (
+<Link
+href={catalogHref(category.slug)}
+key={category.id}
+aria-current={activeCategory === category.slug ? "page" : undefined}
+className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+activeCategory === category.slug
+? "bg-[#073b32] text-white"
+: "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
+}`}
+>
+{category.name}
+</Link>
+))}
+</div>
+
+<div
+id="products"
+className="mt-10 scroll-mt-40"
+>
+<div className="mb-5 flex items-center justify-between gap-4">
+<div>
+<h2 className="text-xl font-semibold text-slate-950">
+{activeCategoryName || (search ? "Search results" : "Popular picks")}
+</h2>
+<p className="mt-1 text-sm text-slate-600">
+{loading
+? "Loading the collection…"
+: `${filteredProducts.length} ${
+filteredProducts.length === 1 ? "item" : "items"
+} to explore`}
+</p>
+</div>
+<span className="hidden rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 sm:inline-flex">
+Demo catalog
+</span>
+</div>
+
+{notice && (
+<p
+role="status"
+className="mb-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900"
+>
+{notice}
+</p>
+)}
+
+{catalogError ? (
+<div
+role="alert"
+className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-900"
+>
+{catalogError}
+</div>
+) : loading ? (
+<div className="flex min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
+<LoaderCircle
+aria-label="Loading products"
+className="size-7 animate-spin text-emerald-700"
+/>
+</div>
+) : filteredProducts.length ? (
+<div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+{filteredProducts.map((product) => {
+const category = categories.find(
+(candidate) => candidate.id === product.category_id,
+);
+const isOutOfStock = product.inventory_count <= 0;
+const isPending = pendingProductId === product.id;
+
+return (
+<article
+key={product.id}
+className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-lg"
+>
+<Link
+href={`/products/${encodeURIComponent(product.slug)}`}
+aria-label={`View ${product.name}`}
+className="relative block aspect-4/3 overflow-hidden bg-linear-to-br from-emerald-50 via-slate-50 to-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700"
+>
+{product.image_url && (
+<Image
+src={product.image_url}
+alt={product.name}
+fill
+unoptimized
+sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
+className="object-cover transition duration-500 group-hover:scale-105"
+/>
+)}
+<span className="absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-emerald-900 shadow-sm">
+{category?.name ?? "Featured"}
+</span>
+</Link>
+<div className="flex flex-1 flex-col p-4">
+<h3 className="text-base font-semibold leading-6 text-slate-950">
+<Link
+href={`/products/${encodeURIComponent(product.slug)}`}
+className="rounded-sm hover:text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+{product.name}
+</Link>
+</h3>
+<p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
+{product.description || "A great find from the Gulime collection."}
+</p>
+<div className="mt-4 flex items-end justify-between gap-3">
+<p className="text-xl font-bold tracking-tight text-slate-950">
+{formatPrice(product.price)}
+</p>
+<p
+className={`text-xs font-medium ${
+isOutOfStock ? "text-rose-700" : "text-emerald-800"
+}`}
+>
+{isOutOfStock
+? "Out of stock"
+: `${product.inventory_count} in stock`}
+</p>
+</div>
+<button
+type="button"
+disabled={isOutOfStock || isPending}
+onClick={() => void addToCart(product)}
+className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#20c979] px-4 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+>
+{isPending ? (
+<LoaderCircle
+aria-hidden="true"
+className="size-4 animate-spin"
+/>
+) : (
+<ShoppingBag aria-hidden="true" className="size-4" />
+)}
+{isPending ? "Adding…" : "Add to cart"}
+</button>
+</div>
+</article>
+);
+})}
+</div>
+) : (
+<div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+<ShoppingBag
+aria-hidden="true"
+className="mx-auto size-9 text-slate-400"
+/>
+<h3 className="mt-4 text-lg font-semibold text-slate-950">
+{products.length
+? "No items match that search."
+: "We’re stocking the shelves."}
+</h3>
+<p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
+{products.length
+? "Try another search or browse all departments."
+: "The demo collection will appear here once it has been added to the catalog."}
+</p>
+{(activeCategory || search) && (
+<button
+type="button"
+onClick={() => {
+router.push("/");
+}}
+className="mt-5 rounded-lg px-4 py-2 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-50"
+>
+Browse all departments
+</button>
+)}
+</div>
+)}
+</div>
+</section>
+</div>
+);
+}

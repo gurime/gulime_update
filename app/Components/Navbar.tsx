@@ -4,11 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
+CarFront,
 ChevronDown,
+ChevronRight,
+Heart,
 LogOut,
 MapPin,
 Menu,
-Search,
+Package,
+ShoppingBag,
 ShoppingCart,
 UserRound,
 X,
@@ -17,10 +21,11 @@ import type { User } from "@supabase/supabase-js";
 import type { NavMenuItem } from "../utils/Types";
 import { createClient } from "../utils/supabase/client";
 import { navMenuItems } from "./NavigationData";
+import StoreSearch from "./StoreSearch";
 
 function isSupabaseConfigured() {
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 if (!url || !key) return false;
 
 try {
@@ -30,6 +35,21 @@ return protocol === "http:" || protocol === "https:";
 return false;
 }
 }
+
+function getUserDisplayName(user: User) {
+const metadataName = user.user_metadata.full_name ?? user.user_metadata.name;
+if (typeof metadataName === "string" && metadataName.trim()) {
+return metadataName.trim();
+}
+
+return user.email?.split("@")[0] || "Account";
+}
+
+type Department = {
+id: string;
+name: string;
+slug: string;
+};
 
 function CategoryMenu({
 item,
@@ -141,23 +161,27 @@ className="block rounded px-2 py-1.5 text-sm text-black transition hover:bg-emer
 export default function Navbar() {
 const supabaseConfigured = isSupabaseConfigured();
 const [activeMenu, setActiveMenu] = useState<string | null>(null);
+const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 const [user, setUser] = useState<User | null>(null);
+const [departments, setDepartments] = useState<Department[]>([]);
 const [authReady, setAuthReady] = useState(!supabaseConfigured);
 const [cartCount, setCartCount] = useState<number | null>(null);
 const [accountError, setAccountError] = useState<string | null>(null);
 const headerRef = useRef<HTMLElement>(null);
+const userDisplayName = user ? getUserDisplayName(user) : null;
 
 useEffect(() => {
 if (!supabaseConfigured) {
 console.error(
-"Supabase account services need a valid public URL and anon key.",
+"Supabase account services need a valid public URL and publishable key.",
 );
 return;
 }
 
 let isMounted = true;
 let cartRequest = 0;
+let currentUserId: string | null = null;
 const supabase = createClient();
 
 const loadCartCount = async (userId: string) => {
@@ -167,7 +191,8 @@ setCartCount(null);
 const { data, error } = await supabase
 .from("cart_items")
 .select("quantity")
-.eq("user_id", userId);
+.eq("user_id", userId)
+.eq("saved_for_later", false);
 
 if (!isMounted || request !== cartRequest) return;
 
@@ -182,22 +207,52 @@ setCartCount(
 );
 };
 
+const refreshCartCount = (userId: string) => {
+void loadCartCount(userId).catch((error: unknown) => {
+if (!isMounted) return;
+console.error("Could not load the user's cart count.", error);
+setCartCount(null);
+});
+};
+
+const handleCartUpdated = () => {
+if (currentUserId) refreshCartCount(currentUserId);
+};
+
+const loadDepartments = async () => {
+const { data, error } = await supabase
+.from("categories")
+.select("id, name, slug")
+.order("name");
+
+if (!isMounted) return;
+if (error) {
+console.error("Could not load store departments.", error);
+return;
+}
+
+setDepartments((data ?? []) as Department[]);
+};
+void loadDepartments().catch((error: unknown) => {
+if (!isMounted) return;
+console.error("Could not load store departments.", error);
+});
+
+window.addEventListener("cart-updated", handleCartUpdated);
+
 const {
 data: { subscription },
 } = supabase.auth.onAuthStateChange((_event, session) => {
 if (!isMounted) return;
 
 const nextUser = session?.user ?? null;
+currentUserId = nextUser?.id ?? null;
 setUser(nextUser);
 setAuthReady(true);
 setAccountError(null);
 
 if (nextUser) {
-void loadCartCount(nextUser.id).catch((error: unknown) => {
-if (!isMounted) return;
-console.error("Could not load the user's cart count.", error);
-setCartCount(null);
-});
+refreshCartCount(nextUser.id);
 } else {
 cartRequest += 1;
 setCartCount(0);
@@ -207,6 +262,7 @@ setCartCount(0);
 return () => {
 isMounted = false;
 cartRequest += 1;
+window.removeEventListener("cart-updated", handleCartUpdated);
 subscription.unsubscribe();
 };
 }, [supabaseConfigured]);
@@ -230,6 +286,7 @@ useEffect(() => {
 const closeOnEscape = (event: KeyboardEvent) => {
 if (event.key === "Escape") {
 setActiveMenu(null);
+setAccountMenuOpen(false);
 setMobileMenuOpen(false);
 }
 };
@@ -239,9 +296,15 @@ if (!(event.target instanceof Element)) return;
 
 if (!headerRef.current?.contains(event.target)) {
 setActiveMenu(null);
+setAccountMenuOpen(false);
 setMobileMenuOpen(false);
-} else if (!event.target.closest("[data-category-menu]")) {
+} else {
+if (!event.target.closest("[data-category-menu]")) {
 setActiveMenu(null);
+}
+if (!event.target.closest("[data-account-menu]")) {
+setAccountMenuOpen(false);
+}
 }
 };
 
@@ -255,8 +318,28 @@ document.removeEventListener("pointerdown", closeOnOutsideClick);
 
 const closeMenus = () => {
 setActiveMenu(null);
+setAccountMenuOpen(false);
 setMobileMenuOpen(false);
 };
+const departmentMenu: NavMenuItem | null = departments.length
+? {
+id: "departments",
+label: "Departments",
+sections: [
+{
+id: "all-departments",
+label: "Shop by department",
+links: departments.map((department) => ({
+  label: department.name,
+  href: `/?category=${encodeURIComponent(department.slug)}#products`,
+})),
+},
+],
+}
+: null;
+const categoryMenus = departmentMenu
+? [departmentMenu, ...navMenuItems]
+: navMenuItems;
 
 return (
 <header
@@ -264,7 +347,7 @@ id="top"
 ref={headerRef}
 className="sticky top-0 z-40 bg-[#073b32] text-white shadow-md"
 >
-<div className="mx-auto max-w-7xl px-4 sm:px-6">
+<div className="mx-auto  px-4 sm:px-6">
 <div className="flex min-h-20 flex-wrap items-center gap-3 py-3 md:gap-5">
 <button
 type="button"
@@ -304,55 +387,181 @@ className="h-auto w-28 sm:w-32"
 </span>
 </div>
 
-<form
-action="/"
-role="search"
-className="order-last flex h-11 w-full overflow-hidden rounded-lg bg-white focus-within:ring-2 focus-within:ring-emerald-300 md:order-0 md:mx-auto md:max-w-2xl"
->
-<label htmlFor="store-search" className="sr-only">
-Search Gulime
-</label>
-<input
-id="store-search"
-name="search"
-type="search"
-placeholder="Search Gulime"
-className="min-w-0 flex-1 px-4 text-sm text-slate-900 outline-none placeholder:text-slate-500"
-/>
-<button
-type="submit"
-aria-label="Search"
-className="flex w-12 shrink-0 items-center justify-center bg-[#20c979] text-emerald-950 transition hover:bg-[#38df91]"
->
-<Search aria-hidden="true" className="size-5" />
-</button>
-</form>
+<StoreSearch />
 
 <nav aria-label="Account and cart" className="ml-auto flex shrink-0 items-center gap-1">
 {authReady ? (
-user ? (
+<div
+className="relative hidden sm:block"
+data-account-menu
+onMouseEnter={() => {
+setActiveMenu(null);
+setAccountMenuOpen(true);
+}}
+onMouseLeave={() => setAccountMenuOpen(false)}
+>
 <button
 type="button"
-onClick={() => void handleSignOut()}
-aria-label="Sign out"
-title={user.email ?? "Sign out"}
-className="hidden items-center gap-2 rounded-md px-2 py-2 transition hover:bg-white/10 sm:flex"
+onClick={() => {
+setActiveMenu(null);
+setAccountMenuOpen(true);
+}}
+aria-expanded={accountMenuOpen}
+aria-controls="account-menu"
+id="account-menu-trigger"
+className="flex items-center gap-2 rounded-md border border-transparent px-2 py-1.5 text-left leading-tight transition hover:border-white/25 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
 >
 <UserRound aria-hidden="true" className="size-5" />
-<span className="max-w-32 truncate text-sm font-semibold">
-{user.email ?? "Account"}
+<span className="max-w-36 truncate text-sm leading-tight">
+<span className="block text-xs text-white/70">
+Hello, {user ? userDisplayName?.split(" ")[0] : "sign in"}
 </span>
-<LogOut aria-hidden="true" className="size-4" />
+<span className="block font-semibold">Account &amp; Lists</span>
+</span>
+<ChevronDown
+aria-hidden="true"
+className={`size-4 transition-transform ${accountMenuOpen ? "rotate-180" : ""}`}
+/>
 </button>
+{accountMenuOpen && (
+<div
+id="account-menu"
+role="region"
+aria-labelledby="account-menu-trigger"
+className="absolute right-0 top-full z-50 mt-0 w-88 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-800 shadow-2xl shadow-slate-950/20 ring-1 ring-black/5"
+>
+{user ? (
+<>
+<div className="flex items-center gap-3 border-b border-slate-200 bg-slate-50 p-4">
+<span
+aria-hidden="true"
+className="flex size-11 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-lg font-bold text-emerald-900"
+>
+{userDisplayName?.charAt(0).toUpperCase() || <UserRound className="size-5" />}
+</span>
+<div className="min-w-0">
+<p className="truncate text-sm font-semibold text-slate-950">
+Hello, {userDisplayName}
+</p>
+<p className="truncate text-xs text-slate-600">{user.email}</p>
+</div>
+</div>
+<div className="grid grid-cols-2 divide-x divide-slate-100">
+<section aria-labelledby="account-shopping-heading" className="p-4">
+<h3 id="account-shopping-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+Shopping
+</h3>
+<div className="space-y-1">
+<Link
+href="/cart"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<ShoppingCart aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Your cart</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
+<Link
+href="/#products"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<ShoppingBag aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Browse products</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
+<Link
+href="/?category=vehicles#products"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<CarFront aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Shop vehicles</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
+</div>
+</section>
+<section aria-labelledby="account-coming-soon-heading" className="p-4">
+<h3 id="account-coming-soon-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+Coming soon
+</h3>
+<div className="space-y-3">
+<p className="flex items-center gap-2 text-sm text-slate-700">
+<Package aria-hidden="true" className="size-4 text-slate-400" />
+Orders &amp; returns
+</p>
+<p className="flex items-center gap-2 text-sm text-slate-700">
+<Heart aria-hidden="true" className="size-4 text-slate-400" />
+Wishlists
+</p>
+</div>
+</section>
+</div>
+<div className="border-t border-slate-200 bg-slate-50 p-3">
+<button
+type="button"
+onClick={() => {
+setAccountMenuOpen(false);
+void handleSignOut();
+}}
+className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-semibold text-slate-700 transition hover:bg-white hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<LogOut aria-hidden="true" className="size-4" />
+Sign out
+</button>
+</div>
+</>
 ) : (
+<>
+<div className="border-b border-slate-200 bg-slate-50 p-4">
+<p className="text-sm font-semibold text-slate-950">Welcome to Gulime</p>
+<p className="mt-1 text-xs text-slate-600">Sign in to access your account and shopping lists.</p>
 <Link
 href="/login"
-className="hidden items-center gap-2 rounded-md px-2 py-2 transition hover:bg-white/10 sm:flex"
+onClick={closeMenus}
+className="mt-3 flex min-h-10 items-center justify-center rounded-lg bg-[#20c979] px-4 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800"
 >
-<UserRound aria-hidden="true" className="size-5" />
-<span className="text-sm font-semibold">Account</span>
+Sign in
 </Link>
-)
+<p className="mt-2 text-center text-xs text-slate-600">
+New to Gulime?{" "}
+<Link
+href="/login?tab=signup"
+onClick={closeMenus}
+className="font-semibold text-emerald-800 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+Create an account
+</Link>
+</p>
+</div>
+<section aria-labelledby="account-explore-heading" className="p-4">
+<h3 id="account-explore-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+Explore Gulime
+</h3>
+<div className="grid grid-cols-2 gap-2">
+<Link
+href="/#products"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<ShoppingBag aria-hidden="true" className="size-4 text-emerald-700" />
+Browse products
+</Link>
+<Link
+href="/?category=vehicles#products"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<CarFront aria-hidden="true" className="size-4 text-emerald-700" />
+Shop vehicles
+</Link>
+</div>
+</section>
+</>
+)}
+</div>
+)}
+</div>
 ) : (
 <span
 aria-label="Checking account"
@@ -392,13 +601,16 @@ className="absolute left-5 top-0 flex size-4 items-center justify-center rounded
 </div>
 
 <div className="hidden flex-wrap items-center gap-1 border-t border-white/15 py-1 md:flex">
-{navMenuItems.map((item) => (
+{categoryMenus.map((item) => (
 <CategoryMenu
 key={item.id}
 item={item}
 isOpen={activeMenu === item.id}
 onToggle={() =>
-setActiveMenu((current) => (current === item.id ? null : item.id))
+{
+setAccountMenuOpen(false);
+setActiveMenu((current) => (current === item.id ? null : item.id));
+}
 }
 onNavigate={closeMenus}
 />
@@ -408,17 +620,22 @@ onNavigate={closeMenus}
 {mobileMenuOpen && (
 <div className="border-t border-white/15 py-3 md:hidden">
 {authReady && user ? (
+<div className="mb-2 flex items-center justify-between gap-3 rounded-md px-3 py-2 sm:hidden">
+<span className="min-w-0 truncate text-sm font-semibold">
+Hello, {userDisplayName}
+</span>
 <button
 type="button"
 onClick={() => {
 closeMenus();
 void handleSignOut();
 }}
-className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/10 sm:hidden"
+className="flex shrink-0 items-center gap-2 text-sm font-semibold hover:text-emerald-300"
 >
-<LogOut aria-hidden="true" className="size-5" />
+<LogOut aria-hidden="true" className="size-4" />
 Sign out
 </button>
+</div>
 ) : authReady ? (
 <Link
 href="/login"
@@ -433,13 +650,16 @@ Account
 <MapPin aria-hidden="true" className="size-5 text-emerald-300" />
 Deliver to your location
 </div>
-{navMenuItems.map((item) => (
+{categoryMenus.map((item) => (
 <CategoryMenu
 key={item.id}
 item={item}
 isOpen={activeMenu === item.id}
 onToggle={() =>
-setActiveMenu((current) => (current === item.id ? null : item.id))
+{
+setAccountMenuOpen(false);
+setActiveMenu((current) => (current === item.id ? null : item.id));
+}
 }
 onNavigate={closeMenus}
 />

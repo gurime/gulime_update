@@ -150,7 +150,7 @@ links: [
 
 {
 id: "home",
-label: "Home & Furniture",
+label: "Home & Furniture & Kitchen",
 panelWidth: "w-[52rem]",
 sections: [
 {
@@ -320,20 +320,5 @@ links: [
 ],
 },
 
-{
-id: "about",
-label: "About",
-sections: [
-{
-id: "about-gulime",
-label: "About Gulime",
-links: [
-{ label: "Our Story", href: "/about" },
-{ label: "Careers", href: "/careers" },
-{ label: "Sell on Gulime", href: "/sell" },
-{ label: "Privacy & Terms", href: "/legal" },
-],
-},
-],
-},
+
 ];

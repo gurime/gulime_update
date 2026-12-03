@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import NewsletterSignup from "./NewsletterSignup";
 
 const footerGroups = [
 {
@@ -27,12 +28,22 @@ links: [
 export default function Footer() {
 return (
 <footer className="bg-[#073b32] text-white">
-<a
-href="#top"
-className="block bg-[#0b5144] px-4 py-3 text-center text-sm font-medium text-white/90 transition hover:bg-[#0e5e4f] hover:text-white"
->
-Back to top
-</a>
+<section className="bg-[#0b5144]">
+<div className="mx-auto grid max-w-7xl gap-5 px-6 py-8 sm:py-10 lg:grid-cols-[1fr_1.2fr] lg:items-center lg:gap-12">
+<div>
+<p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
+The Gulime list
+</p>
+<h2 className="mt-2 text-2xl font-semibold tracking-tight sm:text-3xl">
+Good finds, straight to your inbox.
+</h2>
+<p className="mt-2 max-w-xl text-sm leading-6 text-white/75">
+Sign up for occasional product news, new arrivals, and store updates.
+</p>
+</div>
+<NewsletterSignup />
+</div>
+</section>
 
 <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16">
 <div>
