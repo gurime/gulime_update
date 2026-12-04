@@ -13,6 +13,8 @@ ShoppingBag,
 Sparkles,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
+import { usePremiumStatus } from "../utils/usePremiumStatus";
+import PremiumPrice from "./PremiumPrice";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
 type StoreCategory = {
@@ -32,6 +34,7 @@ price: number;
 inventory_count: number;
 image_url: string | null;
 is_active: boolean;
+premium_discount_percent: number;
 };
 
 function formatPrice(price: number) {
@@ -53,6 +56,7 @@ const [notice, setNotice] = useState<string | null>(null);
 const activeCategory = searchParams.get("category") ?? "";
 const search = searchParams.get("search")?.trim() ?? "";
 const supabaseConfigured = hasSupabaseConfig();
+const { isPremium } = usePremiumStatus();
 
 useEffect(() => {
 if (!supabaseConfigured) return;
@@ -69,7 +73,7 @@ supabase
 supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, inventory_count, image_url, is_active",
+"id, category_id, name, slug, description, price, inventory_count, image_url, is_active, premium_discount_percent",
 )
 .eq("is_active", true)
 .order("created_at", { ascending: false }),
@@ -341,6 +345,8 @@ className="group flex flex-col overflow-hidden rounded-2xl border border-slate-2
 <Link
 href={`/products/${encodeURIComponent(product.slug)}`}
 aria-label={`View ${product.name}`}
+title={product.name}
+
 className="relative block aspect-4/3 overflow-hidden bg-linear-to-br from-emerald-50 via-slate-50 to-amber-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-emerald-700"
 >
 {product.image_url && (
@@ -383,6 +389,12 @@ isOutOfStock ? "text-rose-700" : "text-emerald-800"
 : `${product.inventory_count} in stock`}
 </p>
 </div>
+{isPremium && product.premium_discount_percent > 0 && (
+<PremiumPrice
+price={product.price}
+discountPercent={product.premium_discount_percent}
+/>
+)}
 <button
 type="button"
 disabled={isOutOfStock || isPending}

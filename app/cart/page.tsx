@@ -13,6 +13,8 @@ Plus,
 ShoppingBag,
 Trash2,
 } from "lucide-react";
+import PremiumPrice from "../Components/PremiumPrice";
+import { getPremiumPrice, hasActivePremiumSubscription } from "../utils/premium";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
 type CartProduct = {
@@ -23,6 +25,7 @@ description: string | null;
 price: number;
 inventory_count: number;
 image_url: string | null;
+premium_discount_percent: number;
 };
 
 type CartLine = {
@@ -49,6 +52,7 @@ export default function CartPage() {
 const supabaseConfigured = hasSupabaseConfig();
 const [lines, setLines] = useState<CartLine[]>([]);
 const [userId, setUserId] = useState<string | null>(null);
+const [isPremium, setIsPremium] = useState(false);
 const [loading, setLoading] = useState(supabaseConfigured);
 const [busyProductId, setBusyProductId] = useState<string | null>(null);
 const [error, setError] = useState<string | null>(null);
@@ -62,6 +66,8 @@ if (!supabaseConfigured) return;
 
 let isMounted = true;
 let cartRequest = 0;
+let premiumRequest = 0;
+let currentUserId: string | null = null;
 const supabase = createClient();
 
 const loadCart = async (activeUserId: string) => {
@@ -69,7 +75,7 @@ const request = ++cartRequest;
 const { data, error: cartError } = await supabase
 .from("cart_items")
 .select(
-"product_id, quantity, saved_for_later, products(id, name, slug, description, price, inventory_count, image_url)",
+"product_id, quantity, saved_for_later, products(id, name, slug, description, price, inventory_count, image_url, premium_discount_percent)",
 )
 .eq("user_id", activeUserId)
 .order("created_at", { ascending: false });
@@ -81,20 +87,44 @@ setLoading(false);
 setError(null);
 };
 
+const loadPremiumStatus = async (activeUserId: string) => {
+const request = ++premiumRequest;
+
+try {
+const active = await hasActivePremiumSubscription(activeUserId);
+if (!isMounted || request !== premiumRequest) return;
+setIsPremium(active);
+} catch (loadError: unknown) {
+if (!isMounted || request !== premiumRequest) return;
+console.error("Could not load the user's subscription status.", loadError);
+setIsPremium(false);
+}
+};
+
 const handleAuthChange = (
 _event: string,
 session: { user: { id: string } } | null,
 ) => {
 if (!isMounted) return;
 const activeUserId = session?.user.id ?? null;
+const userChanged = currentUserId !== activeUserId;
+currentUserId = activeUserId;
 cartRequest += 1;
+if (userChanged) {
+premiumRequest += 1;
+setIsPremium(false);
+}
 setUserId(activeUserId);
 setRequiresSignIn(!activeUserId);
 setLoading(Boolean(activeUserId));
 setError(null);
 setLines([]);
 
-if (!activeUserId) return;
+if (!activeUserId) {
+premiumRequest += 1;
+setIsPremium(false);
+return;
+}
 
 window.setTimeout(() => {
 void loadCart(activeUserId).catch((loadError: unknown) => {
@@ -103,25 +133,35 @@ console.error("Could not load the cart.", loadError);
 setError("We couldn't load your cart. Please try again.");
 setLoading(false);
 });
+void loadPremiumStatus(activeUserId);
 }, 0);
+};
+
+const handlePremiumUpdated = () => {
+if (currentUserId) void loadPremiumStatus(currentUserId);
 };
 
 const {
 data: { subscription },
 } = supabase.auth.onAuthStateChange(handleAuthChange);
+window.addEventListener("premium-updated", handlePremiumUpdated);
 
 void supabase.auth.getSession().then(({ data, error: sessionError }) => {
 if (!isMounted) return;
 if (sessionError) throw sessionError;
 
 const activeUserId = data.session?.user.id ?? null;
+currentUserId = activeUserId;
 setUserId(activeUserId);
 setRequiresSignIn(!activeUserId);
 if (!activeUserId) {
+premiumRequest += 1;
+setIsPremium(false);
 setLoading(false);
 return;
 }
 
+void loadPremiumStatus(activeUserId);
 return loadCart(activeUserId);
 }).catch((loadError: unknown) => {
 if (!isMounted) return;
@@ -132,6 +172,8 @@ setLoading(false);
 
 return () => {
 isMounted = false;
+premiumRequest += 1;
+window.removeEventListener("premium-updated", handlePremiumUpdated);
 subscription.unsubscribe();
 };
 }, [supabaseConfigured]);
@@ -140,8 +182,21 @@ const cartLines = lines.filter((line) => !line.saved_for_later);
 const savedLines = lines.filter((line) => line.saved_for_later);
 const subtotal = cartLines.reduce((total, line) => {
 const product = getProduct(line);
+const unitPrice =
+product && isPremium && product.premium_discount_percent > 0
+? getPremiumPrice(product.price, product.premium_discount_percent)
+: product?.price ?? 0;
+return total + unitPrice * line.quantity;
+}, 0);
+const regularSubtotal = cartLines.reduce((total, line) => {
+const product = getProduct(line);
 return total + (product?.price ?? 0) * line.quantity;
 }, 0);
+const premiumSavings = regularSubtotal - subtotal;
+const hasPremiumEligibleItems = cartLines.some((line) => {
+const product = getProduct(line);
+return (product?.premium_discount_percent ?? 0) > 0;
+});
 const itemCount = cartLines.reduce((total, line) => total + line.quantity, 0);
 
 const updateLine = async (
@@ -166,7 +221,7 @@ if (updateError) throw updateError;
 const { data, error: cartError } = await supabase
 .from("cart_items")
 .select(
-"product_id, quantity, saved_for_later, products(id, name, slug, description, price, inventory_count, image_url)",
+"product_id, quantity, saved_for_later, products(id, name, slug, description, price, inventory_count, image_url, premium_discount_percent)",
 )
 .eq("user_id", userId)
 .order("created_at", { ascending: false });
@@ -261,6 +316,14 @@ className="mt-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 tex
 {status}
 </p>
 )}
+{!loading && !isPremium && hasPremiumEligibleItems && (
+<p className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-950">
+Selected items have member pricing.{" "}
+<Link href="/premium" className="font-semibold underline underline-offset-2">
+Explore Gulime Premium
+</Link>
+</p>
+)}
 
 {loading ? (
 <div className="mt-8 flex min-h-64 items-center justify-center rounded-2xl border border-slate-200 bg-white">
@@ -322,6 +385,10 @@ Cart items
 {cartLines.map((line) => {
 const product = getProduct(line);
 const busy = busyProductId === line.product_id;
+const unitPrice =
+product && isPremium && product.premium_discount_percent > 0
+? getPremiumPrice(product.price, product.premium_discount_percent)
+: product?.price ?? 0;
 
 return (
 <li
@@ -356,9 +423,16 @@ className="object-cover"
 </p>
 </div>
 {product && (
+<div className="text-right">
 <p className="text-lg font-bold text-slate-950">
+{formatPrice(unitPrice * line.quantity)}
+</p>
+{product.premium_discount_percent > 0 && isPremium ? (
+<p className="text-xs text-slate-500 line-through">
 {formatPrice(product.price * line.quantity)}
 </p>
+) : null}
+</div>
 )}
 </div>
 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3 pt-5">
@@ -444,7 +518,10 @@ Your cart is empty. Your saved items are still below.
 )}
 </section>
 
-<section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+<section
+id="saved-for-later"
+className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+>
 <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
 <h2 className="text-lg font-semibold text-slate-950">
 Saved for later
@@ -466,14 +543,17 @@ className="flex flex-col gap-4 p-5 sm:flex-row sm:p-6"
 >
 <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:size-28">
 {product?.image_url && (
+<Link href={`/products/${encodeURIComponent(product.slug)}`} className="absolute inset-0">
 <Image
 src={product.image_url}
 alt={product.name}
+title={product.name}
 fill
 unoptimized
 sizes="(max-width: 640px) 100vw, 112px"
 className="object-cover"
 />
+</Link>
 )}
 </div>
 <div className="flex min-w-0 flex-1 flex-col">
@@ -491,9 +571,17 @@ className="object-cover"
 </p>
 </div>
 {product && (
+<div>
 <p className="text-lg font-bold text-slate-950">
 {formatPrice(product.price)}
 </p>
+{isPremium && product.premium_discount_percent > 0 && (
+<PremiumPrice
+price={product.price}
+discountPercent={product.premium_discount_percent}
+/>
+)}
+</div>
 )}
 </div>
 <div className="mt-auto flex flex-wrap items-center gap-4 pt-5">
@@ -558,6 +646,12 @@ Order summary
 <span>Shipping</span>
 <span>Calculated at checkout</span>
 </div>
+{premiumSavings > 0 && (
+<div className="mt-3 flex justify-between text-sm font-semibold text-emerald-800">
+<span>Premium savings</span>
+<span>-{formatPrice(premiumSavings)}</span>
+</div>
+)}
 <div className="my-5 border-t border-slate-200" />
 <div className="flex justify-between text-base font-bold text-slate-950">
 <span>Subtotal</span>

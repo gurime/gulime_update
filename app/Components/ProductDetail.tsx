@@ -12,6 +12,8 @@ Package,
 ShoppingBag,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
+import { usePremiumStatus } from "../utils/usePremiumStatus";
+import PremiumPrice from "./PremiumPrice";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
 type Product = {
@@ -23,6 +25,15 @@ description: string | null;
 price: number;
 inventory_count: number;
 image_url: string | null;
+premium_discount_percent: number;
+product_images: ProductImage[] | null;
+};
+
+type ProductImage = {
+id: string;
+image_url: string;
+alt_text: string | null;
+sort_order: number;
 };
 
 type ProductCategory = {
@@ -45,9 +56,11 @@ const [loading, setLoading] = useState(true);
 const [notFound, setNotFound] = useState(false);
 const [error, setError] = useState<string | null>(null);
 const [quantity, setQuantity] = useState("1");
+const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 const [addingToCart, setAddingToCart] = useState(false);
 const [notice, setNotice] = useState<string | null>(null);
 const [addedToCart, setAddedToCart] = useState(false);
+const { isPremium } = usePremiumStatus();
 const isOutOfStock = product ? product.inventory_count <= 0 : false;
 const selectedQuantity = Number(quantity);
 const validQuantity =
@@ -70,7 +83,7 @@ const supabase = createClient();
 const { data, error: productError } = await supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, inventory_count, image_url",
+"id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(id, image_url, alt_text, sort_order)",
 )
 .eq("slug", slug)
 .eq("is_active", true)
@@ -86,6 +99,7 @@ return;
 
 const loadedProduct = data as Product;
 setProduct(loadedProduct);
+setSelectedImageIndex(0);
 
 if (loadedProduct.category_id) {
 const { data: categoryData, error: categoryError } = await supabase
@@ -112,6 +126,23 @@ return () => {
 isMounted = false;
 };
 }, [slug]);
+
+const galleryImages = product
+? [
+    ...(product.image_url
+      ? [{ src: product.image_url, alt: product.name }]
+      : []),
+    ...[...(product.product_images ?? [])]
+      .sort((first, second) => first.sort_order - second.sort_order)
+      .filter((image) => image.image_url !== product.image_url)
+      .map((image) => ({
+        src: image.image_url,
+        alt: image.alt_text?.trim() || product.name,
+      })),
+  ]
+: [];
+const selectedImage =
+galleryImages[selectedImageIndex] ?? galleryImages[0] ?? null;
 
 const handleAddToCart = async () => {
 if (!product || !validQuantity) return;
@@ -225,10 +256,11 @@ className="hover:text-emerald-800"
 <div className="mt-5 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(20rem,0.9fr)] lg:items-start">
 <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
 <div className="relative aspect-square bg-linear-to-br from-emerald-50 via-slate-50 to-amber-50">
-{product.image_url ? (
+{selectedImage ? (
 <Image
-src={product.image_url}
-alt={product.name}
+key={selectedImage.src}
+src={selectedImage.src}
+alt={selectedImage.alt}
 fill
 unoptimized
 priority
@@ -242,6 +274,37 @@ className="object-contain p-5 sm:p-10"
 </div>
 )}
 </div>
+{galleryImages.length > 1 && (
+<div
+role="group"
+aria-label="Product images"
+className="flex gap-3 overflow-x-auto border-t border-slate-100 p-4"
+>
+{galleryImages.map((image, index) => (
+<button
+key={`${image.src}-${index}`}
+type="button"
+aria-label={`View product image ${index + 1}`}
+aria-pressed={selectedImageIndex === index}
+onClick={() => setSelectedImageIndex(index)}
+className={`relative size-20 shrink-0 overflow-hidden rounded-lg border bg-white transition ${
+selectedImageIndex === index
+? "border-emerald-700 ring-2 ring-emerald-700/20"
+: "border-slate-200 hover:border-slate-400"
+}`}
+>
+<Image
+src={image.src}
+alt=""
+fill
+unoptimized
+sizes="80px"
+className="object-contain p-1"
+/>
+</button>
+))}
+</div>
+)}
 </div>
 
 <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -256,6 +319,12 @@ className="object-contain p-5 sm:p-10"
 <p className="mt-5 text-3xl font-bold tracking-tight text-slate-950">
 {formatPrice(product.price)}
 </p>
+{isPremium && product.premium_discount_percent > 0 && (
+<PremiumPrice
+price={product.price}
+discountPercent={product.premium_discount_percent}
+/>
+)}
 <div className="mt-5 border-t border-slate-200 pt-5">
 <h2 className="text-sm font-semibold text-slate-950">
 About this item

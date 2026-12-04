@@ -17,6 +17,7 @@ links: [
 title: "About Gulime",
 links: [
 { label: "Our Story", href: "/about" },
+{ label: "Gulime Premium", href: "/premium" },
 { label: "Careers", href: "/careers" },
 { label: "Sell on Gulime", href: "/sell" },
 { label: "Privacy", href: "/privacy" },

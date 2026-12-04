@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
 CarFront,
+BadgePercent,
 ChevronDown,
 ChevronRight,
 Heart,
@@ -19,6 +20,7 @@ X,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { NavMenuItem } from "../utils/Types";
+import { hasActivePremiumSubscription } from "../utils/premium";
 import { createClient } from "../utils/supabase/client";
 import { navMenuItems } from "./NavigationData";
 import StoreSearch from "./StoreSearch";
@@ -164,6 +166,7 @@ const [activeMenu, setActiveMenu] = useState<string | null>(null);
 const [accountMenuOpen, setAccountMenuOpen] = useState(false);
 const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 const [user, setUser] = useState<User | null>(null);
+const [isPremium, setIsPremium] = useState(false);
 const [departments, setDepartments] = useState<Department[]>([]);
 const [authReady, setAuthReady] = useState(!supabaseConfigured);
 const [cartCount, setCartCount] = useState<number | null>(null);
@@ -181,8 +184,23 @@ return;
 
 let isMounted = true;
 let cartRequest = 0;
+let premiumRequest = 0;
 let currentUserId: string | null = null;
 const supabase = createClient();
+
+const loadPremiumStatus = async (userId: string) => {
+const request = ++premiumRequest;
+
+try {
+const active = await hasActivePremiumSubscription(userId);
+if (!isMounted || request !== premiumRequest) return;
+setIsPremium(active);
+} catch (error) {
+if (!isMounted || request !== premiumRequest) return;
+console.error("Could not load the user's subscription status.", error);
+setIsPremium(false);
+}
+};
 
 const loadCartCount = async (userId: string) => {
 const request = ++cartRequest;
@@ -219,6 +237,10 @@ const handleCartUpdated = () => {
 if (currentUserId) refreshCartCount(currentUserId);
 };
 
+const handlePremiumUpdated = () => {
+if (currentUserId) void loadPremiumStatus(currentUserId);
+};
+
 const loadDepartments = async () => {
 const { data, error } = await supabase
 .from("categories")
@@ -239,6 +261,7 @@ console.error("Could not load store departments.", error);
 });
 
 window.addEventListener("cart-updated", handleCartUpdated);
+window.addEventListener("premium-updated", handlePremiumUpdated);
 
 const {
 data: { subscription },
@@ -246,15 +269,24 @@ data: { subscription },
 if (!isMounted) return;
 
 const nextUser = session?.user ?? null;
-currentUserId = nextUser?.id ?? null;
+const nextUserId = nextUser?.id ?? null;
+const userChanged = currentUserId !== nextUserId;
+currentUserId = nextUserId;
+if (userChanged) {
+premiumRequest += 1;
+setIsPremium(false);
+}
 setUser(nextUser);
 setAuthReady(true);
 setAccountError(null);
 
 if (nextUser) {
 refreshCartCount(nextUser.id);
+if (userChanged) void loadPremiumStatus(nextUser.id);
 } else {
 cartRequest += 1;
+premiumRequest += 1;
+setIsPremium(false);
 setCartCount(0);
 }
 });
@@ -262,7 +294,9 @@ setCartCount(0);
 return () => {
 isMounted = false;
 cartRequest += 1;
+premiumRequest += 1;
 window.removeEventListener("cart-updated", handleCartUpdated);
+window.removeEventListener("premium-updated", handlePremiumUpdated);
 subscription.unsubscribe();
 };
 }, [supabaseConfigured]);
@@ -416,7 +450,14 @@ className="flex items-center gap-2 rounded-md border border-transparent px-2 py-
 <span className="block text-xs text-white/70">
 Hello, {user ? userDisplayName?.split(" ")[0] : "sign in"}
 </span>
-<span className="block font-semibold">Account &amp; Lists</span>
+<span className="block font-semibold">
+Account &amp; Lists
+
+</span>{isPremium && (
+<span className="ml-2 rounded-full bg-emerald-800  py-0.5 text-[10px] font-bold uppercase text-shadow-emerald-500">
+Premium
+</span>
+)}
 </span>
 <ChevronDown
 aria-hidden="true"
@@ -441,9 +482,19 @@ className="flex size-11 shrink-0 items-center justify-center rounded-full bg-eme
 </span>
 <div className="min-w-0">
 <p className="truncate text-sm font-semibold text-slate-950">
-Hello, {userDisplayName}
+  Hello, {userDisplayName}
+  {isPremium && (
+    <span className="ml-2 inline-flex items-center rounded-md bg-[#073b32] px-2 py-1 align-middle">
+    <Image
+      src="/images/GPremium.png"
+      alt="Gulime Premium"
+      width={72}
+      height={18}
+      className="h-3 w-auto"
+    />
+    </span>
+  )}
 </p>
-<p className="truncate text-xs text-slate-600">{user.email}</p>
 </div>
 </div>
 <div className="grid grid-cols-2 divide-x divide-slate-100">
@@ -452,6 +503,15 @@ Hello, {userDisplayName}
 Shopping
 </h3>
 <div className="space-y-1">
+<Link
+href="/account"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<UserRound aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Account overview</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
 <Link
 href="/cart"
 onClick={closeMenus}
@@ -477,6 +537,15 @@ className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition
 >
 <CarFront aria-hidden="true" className="size-4 text-emerald-700" />
 <span className="flex-1">Shop vehicles</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
+<Link
+href="/premium"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<BadgePercent aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Gulime Premium</span>
 <ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
 </Link>
 </div>
@@ -533,6 +602,14 @@ className="font-semibold text-emerald-800 underline-offset-2 hover:underline foc
 Create an account
 </Link>
 </p>
+<Link
+href="/premium"
+onClick={closeMenus}
+className="mt-3 flex min-h-10 items-center justify-center gap-2 rounded-lg border border-emerald-200 px-4 text-sm font-semibold text-emerald-900 transition hover:bg-emerald-50"
+>
+<BadgePercent aria-hidden="true" className="size-4" />
+Explore Gulime Premium
+</Link>
 </div>
 <section aria-labelledby="account-explore-heading" className="p-4">
 <h3 id="account-explore-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
@@ -621,9 +698,18 @@ onNavigate={closeMenus}
 <div className="border-t border-white/15 py-3 md:hidden">
 {authReady && user ? (
 <div className="mb-2 flex items-center justify-between gap-3 rounded-md px-3 py-2 sm:hidden">
-<span className="min-w-0 truncate text-sm font-semibold">
+<Link
+href="/account"
+onClick={closeMenus}
+className="min-w-0 truncate text-sm font-semibold hover:text-emerald-300"
+>
 Hello, {userDisplayName}
+{isPremium && (
+<span className="ml-2 rounded-full bg-emerald-800 px-2 py-0.5 text-[10px] font-bold uppercase text-shadow-emerald-500">
+Premium
 </span>
+)}
+</Link>
 <button
 type="button"
 onClick={() => {
@@ -646,6 +732,14 @@ className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibo
 Account
 </Link>
 ) : null}
+<Link
+href="/premium"
+onClick={closeMenus}
+className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white"
+>
+<BadgePercent aria-hidden="true" className="size-4 text-emerald-300" />
+Explore Gulime Premium
+</Link>
 <div className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-white/80">
 <MapPin aria-hidden="true" className="size-5 text-emerald-300" />
 Deliver to your location

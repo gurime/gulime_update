@@ -55,3 +55,11 @@ set category_id = excluded.category_id,
     inventory_count = excluded.inventory_count,
     image_url = excluded.image_url,
     is_active = excluded.is_active;
+
+update public.products
+set premium_discount_percent = 10
+where slug in (
+  'wireless-over-ear-headphones',
+  'everyday-training-shoes',
+  'tesla-model-3-long-range-demo'
+);
