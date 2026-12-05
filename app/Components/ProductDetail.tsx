@@ -13,12 +13,12 @@ Expand,
 LoaderCircle,
 Package,
 ShoppingBag,
-Star,
 X,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
+import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
-import PremiumPrice from "./PremiumPrice";
+import StarRating from "./StarRating";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
 type Product = {
@@ -37,6 +37,8 @@ list_price: number | null;
 rating_average: number;
 rating_count: number;
 product_images: ProductImage[] | null;
+deal_price: number | null;
+deal_discount_percent: number;
 };
 
 type ProductImage = {
@@ -72,32 +74,6 @@ currency: "USD",
 }).format(price);
 }
 
-function StarRating({ value }: { value: number }) {
-return (
-<span className="inline-flex" aria-hidden="true">
-{[1, 2, 3, 4, 5].map((star) => {
-const fill = Math.max(0, Math.min(1, value - (star - 1)));
-return (
-<span key={star} className="relative inline-block size-4">
-<span
-className="absolute inset-0 text-slate-300"
-aria-hidden="true"
->
-<Star className="size-4" />
-</span>
-<span
-className="absolute inset-0 overflow-hidden"
-style={{ width: `${fill * 100}%` }}
->
-<Star className="size-4 fill-amber-400 text-amber-400" />
-</span>
-</span>
-);
-})}
-</span>
-);
-}
-
 export default function ProductDetail({ slug }: { slug: string }) {
 const router = useRouter();
 const [product, setProduct] = useState<Product | null>(null);
@@ -116,6 +92,19 @@ const [notice, setNotice] = useState<string | null>(null);
 const [addedToCart, setAddedToCart] = useState(false);
 const { isPremium } = usePremiumStatus();
 const isOutOfStock = product ? product.inventory_count <= 0 : false;
+const displayedPrice = product
+? getBestProductPrice({
+price: product.price,
+dealPrice: product.deal_price,
+isPremium,
+premiumDiscountPercent: product.premium_discount_percent,
+})
+: 0;
+const isDealPrice =
+product?.deal_price !== null &&
+product?.deal_price !== undefined &&
+product.deal_price < product.price &&
+product.deal_price <= displayedPrice;
 const selectedQuantity = Number(quantity);
 const validQuantity =
 product !== null &&
@@ -151,7 +140,18 @@ setLoading(false);
 return;
 }
 
-const loadedProduct = data as Product;
+const productData = data as Omit<
+Product,
+"deal_price" | "deal_discount_percent"
+>;
+const activeDealPrices = await getActiveDealPrices([productData.id]);
+if (!isMounted) return;
+const activeDeal = activeDealPrices.get(productData.id);
+const loadedProduct: Product = {
+...productData,
+deal_price: activeDeal?.deal_price ?? null,
+deal_discount_percent: activeDeal?.discount_percent ?? 0,
+};
 setProduct(loadedProduct);
 setSelectedImageIndex(0);
 setQuantity("1");
@@ -565,20 +565,24 @@ className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700"
 </div>
 )}
 <p className="mt-5 text-3xl font-bold tracking-tight text-slate-950">
-{formatPrice(product.price)}
+{formatPrice(displayedPrice)}
 </p>
-{product.list_price != null && product.list_price > product.price && (
+{displayedPrice < product.price ? (
+<p className="mt-1 text-sm text-slate-600">
+<span className="sr-only">Regular price: </span>
+<s>{formatPrice(product.price)}</s>
+<span className="ml-2 font-semibold text-rose-700">
+{isDealPrice
+? `${product.deal_discount_percent}% off`
+: "Gulime Premium price"}
+</span>
+</p>
+) : product.list_price != null && product.list_price > product.price ? (
 <p className="mt-1 text-sm text-slate-600">
 <span className="sr-only">List price: </span>
 <s>{formatPrice(product.list_price)}</s>
 </p>
-)}
-{isPremium && product.premium_discount_percent > 0 && (
-<PremiumPrice
-price={product.price}
-discountPercent={product.premium_discount_percent}
-/>
-)}
+) : null}
 <div className="mt-5 border-t border-slate-200 pt-5">
 <h2 className="text-sm font-semibold text-slate-950">About this item</h2>
 {features.length > 0 ? (

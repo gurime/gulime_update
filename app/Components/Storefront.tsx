@@ -13,8 +13,9 @@ ShoppingBag,
 Sparkles,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
+import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
-import PremiumPrice from "./PremiumPrice";
+import StarRating from "./StarRating";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
 type StoreCategory = {
@@ -35,6 +36,10 @@ inventory_count: number;
 image_url: string | null;
 is_active: boolean;
 premium_discount_percent: number;
+rating_average: number;
+rating_count: number;
+deal_price: number | null;
+deal_discount_percent: number;
 };
 
 function formatPrice(price: number) {
@@ -73,7 +78,7 @@ supabase
 supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, inventory_count, image_url, is_active, premium_discount_percent",
+"id, category_id, name, slug, description, price, inventory_count, image_url, is_active, premium_discount_percent, rating_average, rating_count",
 )
 .eq("is_active", true)
 .order("created_at", { ascending: false }),
@@ -86,8 +91,22 @@ const queryError = categoryResult.error ?? productResult.error;
 console.error("Could not load the product catalog.", queryError);
 setError("We couldn't load the catalog. Please try again later.");
 } else {
+const loadedProducts = (productResult.data ?? []) as StoreProduct[];
+const dealPrices = await getActiveDealPrices(
+loadedProducts.map((product) => product.id),
+);
+if (!isMounted) return;
 setCategories((categoryResult.data ?? []) as StoreCategory[]);
-setProducts((productResult.data ?? []) as StoreProduct[]);
+setProducts(
+loadedProducts.map((product) => {
+const deal = dealPrices.get(product.id);
+return {
+...product,
+deal_price: deal?.deal_price ?? null,
+deal_discount_percent: deal?.discount_percent ?? 0,
+};
+}),
+);
 }
 
 setLoading(false);
@@ -153,6 +172,9 @@ setPendingProductId(null);
 const activeCategoryName = categories.find(
 (category) => category.slug === activeCategory,
 )?.name;
+const activeCategoryDescription = categories.find(
+(category) => category.slug === activeCategory,
+)?.description;
 const catalogError =
 error ?? (!supabaseConfigured ? "The product catalog is not connected yet." : null);
 const catalogHref = (categorySlug?: string) => {
@@ -259,7 +281,7 @@ Search results for{" "}
 <Link
 href={catalogHref()}
 aria-current={!activeCategory ? "page" : undefined}
-className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-4 py-2 text-sm font-semibold transition ${
 activeCategory
 ? "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
 : "bg-[#073b32] text-white"
@@ -272,7 +294,7 @@ All departments
 href={catalogHref(category.slug)}
 key={category.id}
 aria-current={activeCategory === category.slug ? "page" : undefined}
-className={`shrink-0 rounded-full px-4 py-2 text-sm font-semibold transition ${
+className={`inline-flex min-h-10 shrink-0 items-center rounded-full px-4 py-2 text-sm font-semibold transition ${
 activeCategory === category.slug
 ? "bg-[#073b32] text-white"
 : "bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100"
@@ -282,7 +304,11 @@ activeCategory === category.slug
 </Link>
 ))}
 </div>
-
+{activeCategoryDescription && (
+<p className="mt-2 text-sm leading-6 text-emerald-800 sm:text-base">
+{activeCategoryDescription}
+</p>
+)}
 <div
 id="products"
 className="mt-10 scroll-mt-40"
@@ -336,6 +362,16 @@ const category = categories.find(
 );
 const isOutOfStock = product.inventory_count <= 0;
 const isPending = pendingProductId === product.id;
+const displayedPrice = getBestProductPrice({
+price: product.price,
+dealPrice: product.deal_price,
+isPremium,
+premiumDiscountPercent: product.premium_discount_percent,
+});
+const isDealPrice =
+product.deal_price !== null &&
+product.deal_price < product.price &&
+product.deal_price <= displayedPrice;
 
 return (
 <article
@@ -372,13 +408,44 @@ className="rounded-sm hover:text-emerald-800 hover:underline focus-visible:outli
 {product.name}
 </Link>
 </h3>
+{product.rating_count > 0 && (
+<Link
+href={`/products/${encodeURIComponent(product.slug)}`}
+aria-label={`${product.rating_average.toFixed(1)} out of 5 from ${product.rating_count.toLocaleString("en-US")} ratings. View ${product.name}`}
+className="mt-1 inline-flex w-fit items-center gap-1.5 rounded-sm text-sm text-slate-600 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<StarRating value={product.rating_average} />
+<span className="font-medium text-slate-700">
+{product.rating_average.toFixed(1)}
+</span>
+<span>({product.rating_count.toLocaleString("en-US")})</span>
+</Link>
+)}
 <p className="mt-2 line-clamp-2 min-h-10 text-sm leading-5 text-slate-600">
 {product.description || "A great find from the Gulime collection."}
 </p>
 <div className="mt-4 flex items-end justify-between gap-3">
-<p className="text-xl font-bold tracking-tight text-slate-950">
+<div>
+<p
+className={`text-xl font-bold tracking-tight ${
+isDealPrice ? "text-rose-700" : "text-slate-950"
+}`}
+>
+{formatPrice(displayedPrice)}
+</p>
+{displayedPrice < product.price && (
+<div className="flex items-center gap-2">
+<p className="text-sm text-slate-500 line-through">
 {formatPrice(product.price)}
 </p>
+<span className="text-xs font-semibold text-rose-700">
+{isDealPrice
+? `${product.deal_discount_percent}% off`
+: "Premium price"}
+</span>
+</div>
+)}
+</div>
 <p
 className={`text-xs font-medium ${
 isOutOfStock ? "text-rose-700" : "text-emerald-800"
@@ -389,12 +456,6 @@ isOutOfStock ? "text-rose-700" : "text-emerald-800"
 : `${product.inventory_count} in stock`}
 </p>
 </div>
-{isPremium && product.premium_discount_percent > 0 && (
-<PremiumPrice
-price={product.price}
-discountPercent={product.premium_discount_percent}
-/>
-)}
 <button
 type="button"
 disabled={isOutOfStock || isPending}
