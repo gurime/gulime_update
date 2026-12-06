@@ -16,6 +16,10 @@ Trash2,
 import StarRating from "../Components/StarRating";
 import { addProductToCart } from "../utils/cart";
 import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
+import {
+getDefaultTeslaExteriorColor,
+getTeslaExteriorColorName,
+} from "../utils/teslaColors";
 import { hasActivePremiumSubscription } from "../utils/premium";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
@@ -31,10 +35,16 @@ image_url: string | null;
 premium_discount_percent: number;
 deal_price: number | null;
 deal_discount_percent: number;
+product_images: {
+image_url: string;
+exterior_color: string | null;
+sort_order: number;
+}[] | null;
 };
 
 type CartLine = {
 product_id: string;
+exterior_color: string;
 quantity: number;
 saved_for_later: boolean;
 products: CartProduct | CartProduct[] | null;
@@ -72,11 +82,20 @@ return Array.isArray(line.products)
 : line.products;
 }
 
+function getCartProductImage(line: CartLine, product: CartProduct) {
+const colorImage = product.product_images
+?.filter((image) => image.exterior_color === line.exterior_color)
+.sort((first, second) => first.sort_order - second.sort_order)[0];
+
+return colorImage?.image_url || product.image_url;
+}
+
 async function loadCartLines(userId: string): Promise<CartLine[]> {
-  const { data, error } = await createClient()
+  const supabase = createClient();
+  const { data, error } = await supabase
     .from("cart_items")
     .select(
-      "product_id, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent)",
+      "product_id, exterior_color, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(image_url, exterior_color, sort_order))",
     )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
@@ -91,6 +110,17 @@ async function loadCartLines(userId: string): Promise<CartLine[]> {
     const deal = dealPrices.get(product.id);
     return {
       ...product,
+      product_images:
+        product.product_images?.map((image) => ({
+          ...image,
+          image_url:
+            image.image_url.startsWith("http://") ||
+            image.image_url.startsWith("https://")
+              ? image.image_url
+              : supabase.storage
+                  .from("images")
+                  .getPublicUrl(image.image_url).data.publicUrl,
+        })) ?? null,
       deal_price: deal?.deal_price ?? null,
       deal_discount_percent: deal?.discount_percent ?? 0,
     };
@@ -430,6 +460,7 @@ const result = await addProductToCart(
 product.id,
 1,
 product.inventory_count,
+getDefaultTeslaExteriorColor(product),
 );
 
 if (result === "sign-in-required") {
@@ -451,7 +482,11 @@ return;
 }
 
 setLines(cartLines);
-setStatus(`${product.name} added to your cart.`);
+setStatus(
+result === "variant-updated"
+? `${product.name}'s color was updated in your cart.`
+: `${product.name} added to your cart.`,
+);
 } catch (addError: unknown) {
 console.error("Could not add the related product to the cart.", addError);
 setError("We couldn't add that product. Please try again.");
@@ -592,9 +627,9 @@ key={line.product_id}
 className="flex flex-col gap-4 p-5 sm:flex-row sm:p-6"
 >
 <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:size-32">
-{product?.image_url && (
+{product && getCartProductImage(line, product) && (
 <Link href={`/products/${encodeURIComponent(product.slug)}`} className="absolute inset-0"><Image
-src={product.image_url}
+src={getCartProductImage(line, product) ?? product.image_url ?? ""}
 alt={product.name}
 fill
 unoptimized
@@ -610,6 +645,11 @@ className="object-cover"
 <h3 className="font-semibold text-slate-950">
 {product?.name ?? "Unavailable item"}
 </h3>
+{line.exterior_color && (
+<p className="mt-1 text-sm text-slate-600">
+Exterior: {getTeslaExteriorColorName(line.exterior_color)}
+</p>
+)}
 <p className="mt-1 text-sm text-slate-600">
 {product
 ? product.inventory_count > 0
@@ -751,10 +791,10 @@ key={line.product_id}
 className="flex flex-col gap-4 p-5 sm:flex-row sm:p-6"
 >
 <div className="relative aspect-square w-full shrink-0 overflow-hidden rounded-xl bg-slate-100 sm:size-28">
-{product?.image_url && (
+{product && getCartProductImage(line, product) && (
 <Link href={`/products/${encodeURIComponent(product.slug)}`} className="absolute inset-0">
 <Image
-src={product.image_url}
+src={getCartProductImage(line, product) ?? product.image_url ?? ""}
 alt={product.name}
 title={product.name}
 fill
@@ -771,6 +811,11 @@ className="object-cover"
 <h3 className="font-semibold text-slate-950">
 {product?.name ?? "Unavailable item"}
 </h3>
+{line.exterior_color && (
+<p className="mt-1 text-sm text-slate-600">
+Exterior: {getTeslaExteriorColorName(line.exterior_color)}
+</p>
+)}
 <p className="mt-1 text-sm text-slate-600">
 {product
 ? product.inventory_count > 0

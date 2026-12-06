@@ -16,6 +16,7 @@ Sparkles,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
 import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
+import { getDefaultTeslaExteriorColor } from "../utils/teslaColors";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
 import PremiumBadge from "./PremiumBadge";
 import StarRating from "./StarRating";
@@ -229,7 +230,12 @@ setPendingProductId(product.id);
 setNotice(null);
 
 try {
-const result = await addProductToCart(product.id, 1, product.inventory_count);
+const result = await addProductToCart(
+product.id,
+1,
+product.inventory_count,
+getDefaultTeslaExteriorColor(product),
+);
 if (result === "sign-in-required") {
 router.push(`/login?redirect=${encodeURIComponent("/cart")}`);
 return;
@@ -239,7 +245,11 @@ setNotice("You’ve reached the available stock for this item.");
 return;
 }
 
-setNotice(`${product.name} added to your cart.`);
+setNotice(
+result === "variant-updated"
+? `${product.name} updated to Pearl White in your cart.`
+: `${product.name} added to your cart.`,
+);
 } catch (addError: unknown) {
 console.error("Could not add the product to the cart.", addError);
 setNotice("We couldn't add that item. Please try again.");

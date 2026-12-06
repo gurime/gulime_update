@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { LoaderCircle, ShoppingBag } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
 import { getActiveDealPrices } from "../utils/deals";
+import { getDefaultTeslaExteriorColor } from "../utils/teslaColors";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
 import StarRating from "./StarRating";
@@ -166,6 +167,7 @@ const result = await addProductToCart(
 product.id,
 1,
 product.inventory_count,
+getDefaultTeslaExteriorColor(product),
 );
 
 if (result === "sign-in-required") {
@@ -177,7 +179,11 @@ setRequestError("There is not enough stock to add this product.");
 return;
 }
 
-setNotice(`${product.name} added to your cart.`);
+setNotice(
+result === "variant-updated"
+? `${product.name} updated to Pearl White in your cart.`
+: `${product.name} added to your cart.`,
+);
 } catch (addError: unknown) {
 console.error("Could not add the deal product to the cart.", addError);
 setRequestError("We couldn't add that product. Please try again.");

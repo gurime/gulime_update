@@ -2,6 +2,7 @@ import { createClient } from "./supabase/client";
 
 export type AddProductToCartResult =
 | "added"
+| "variant-updated"
 | "sign-in-required"
 | "insufficient-stock";
 
@@ -9,6 +10,7 @@ export async function addProductToCart(
 productId: string,
 quantity: number,
 inventoryCount: number,
+exteriorColor = "",
 ): Promise<AddProductToCartResult> {
 if (!Number.isInteger(quantity) || quantity < 1) {
 throw new RangeError("Cart quantity must be a positive whole number.");
@@ -26,19 +28,24 @@ if (!user) return "sign-in-required";
 
 const { data: existingItem, error: existingItemError } = await supabase
 .from("cart_items")
-.select("quantity")
+.select("exterior_color, quantity")
 .eq("user_id", user.id)
 .eq("product_id", productId)
 .maybeSingle();
 if (existingItemError) throw existingItemError;
 
-const nextQuantity = (existingItem?.quantity ?? 0) + quantity;
+const variantChanged =
+existingItem !== null &&
+existingItem.exterior_color !== exteriorColor;
+const nextQuantity =
+(variantChanged ? quantity : (existingItem?.quantity ?? 0) + quantity);
 if (nextQuantity > inventoryCount) return "insufficient-stock";
 
 const { error: saveError } = await supabase.from("cart_items").upsert(
 {
 user_id: user.id,
 product_id: productId,
+exterior_color: exteriorColor,
 quantity: nextQuantity,
 saved_for_later: false,
 },
@@ -47,5 +54,5 @@ saved_for_later: false,
 if (saveError) throw saveError;
 
 window.dispatchEvent(new Event("cart-updated"));
-return "added";
+return variantChanged ? "variant-updated" : "added";
 }
