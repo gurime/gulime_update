@@ -1,5 +1,5 @@
-import Image from "next/image";
 import { getPremiumPrice } from "../utils/premium";
+import PremiumBadge from "./PremiumBadge";
 
 export default function PremiumPrice({
 price,
@@ -11,15 +11,7 @@ discountPercent: number;
 return (
 <div className="mt-2">
 <div className="flex items-center gap-2">
-<span className="inline-flex items-center rounded-full bg-[#0f8773] px-2 py-1">
-<Image
-src="/images/GPremium.png"
-alt="Gulime Premium"
-width={64}
-height={16}
-className="h-3 w-auto"
-/>
-</span>
+<PremiumBadge />
 <span className="text-xs font-semibold text-emerald-800">
 {discountPercent}% off
 </span>

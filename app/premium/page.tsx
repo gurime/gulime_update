@@ -5,15 +5,15 @@ import PremiumMembershipAction from "../Components/PremiumMembershipAction";
 const memberOffers = [
 {
 name: "Wireless Over-Ear Headphones",
-discount: "10% off",
+discount: "10% Gulime Premium savings",
 },
 {
 name: "Everyday Training Shoes",
-discount: "10% off",
+discount: "10% Gulime Premium savings",
 },
 {
-name: "Tesla Model 3 Long Range (Demo)",
-discount: "10% off demo price",
+name: "Tesla Model 3 Long Range",
+discount: "10% Gulime Premium savings",
 },
 ];
 
@@ -23,7 +23,7 @@ return (
 <section className="bg-[#073b32] text-white">
 <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
 <div>
-<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
+<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-emerald-500 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
 <Sparkles aria-hidden="true" className="size-4" />
 Member savings
 </span>
@@ -32,7 +32,6 @@ src="/images/GPremium.png"
 alt="Gulime Premium"
 width={363}
 height={100}
-priority
 className="mt-6 h-auto w-64 max-w-full"
 />
 <h1 className="mt-4 text-3xl font-semibold tracking-tight sm:text-5xl">
@@ -40,19 +39,18 @@ More value on the finds you love.
 </h1>
 <p className="mt-5 max-w-xl text-base leading-7 text-white/75">
 Gulime Premium members get special pricing on selected products.
-This demo currently features 10% savings on select items.
 </p>
 <PremiumMembershipAction />
 </div>
 
 <div className="rounded-3xl border border-white/10 bg-white p-6 text-slate-900 shadow-xl sm:p-8">
 <div className="flex items-center gap-3">
-<span className="grid size-11 place-items-center rounded-full bg-emerald-100 text-emerald-800">
+<span className="grid size-11 place-items-center rounded-full bg-emerald-500 text-emerald-100">
 <Tag aria-hidden="true" className="size-5" />
 </span>
 <div>
 <h2 className="font-semibold">Current member offers</h2>
-<p className="text-sm text-slate-600">Premium pricing on selected demo products</p>
+<p className="text-sm text-slate-600">Special pricing on selected products</p>
 </div>
 </div>
 <ul className="mt-6 divide-y divide-slate-100">
@@ -62,14 +60,14 @@ key={offer.name}
 className="flex items-center justify-between gap-4 py-4"
 >
 <span className="text-sm font-medium text-slate-800">{offer.name}</span>
-<span className="shrink-0 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+<span className="shrink-0 rounded-full bg-emerald-500 px-3 py-1 text-xs font-bold text-emerald-100">
 {offer.discount}
 </span>
 </li>
 ))}
 </ul>
 <p className="mt-2 text-xs leading-5 text-slate-500">
-The Tesla listing is a demo with placeholder price and availability.
+The Tesla Model 3 Long Range (Demo) is a demo product with placeholder price and availability information.
 </p>
 </div>
 </div>

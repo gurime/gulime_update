@@ -41,7 +41,6 @@ from (
     ('beauty-personal-care', 'Botanical Hand Care Duo', 'botanical-hand-care-duo', 'A nourishing hand wash and lotion duo for sink-side care.', 22.00::numeric, 27, 'https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&fit=crop&w=900&q=85'),
     ('sports-outdoors', 'Insulated Trail Bottle', 'insulated-trail-bottle', 'A durable reusable bottle for your desk, daypack, or next trail.', 28.00::numeric, 42, 'https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=900&q=85'),
     ('sports-outdoors', 'Everyday Training Shoes', 'everyday-training-shoes', 'Lightweight trainers for gym sessions, neighborhood walks, and errands.', 64.95::numeric, 16, 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=85'),
-    ('vehicles', 'Tesla Model 3 Long Range (Demo)', 'tesla-model-3-long-range-demo', 'Sample vehicle listing for storefront testing only. Price and availability are placeholders; verify all details directly with the seller.', 32995.00::numeric, 1, 'https://images.unsplash.com/photo-1560958089-b8a1929cea89?auto=format&fit=crop&w=900&q=85'),
     ('fashion', 'Everyday Cotton Hoodie', 'everyday-cotton-hoodie', 'A soft, easy-layering cotton hoodie made for everyday comfort.', 48.00::numeric, 18, 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85'),
     ('pharmacy', 'Home First Aid Kit', 'home-first-aid-kit', 'A compact first-aid kit for keeping everyday essentials close at home or on the go.', 19.99::numeric, 22, 'https://images.unsplash.com/photo-1603398938378-e54eab446dde?auto=format&fit=crop&w=900&q=85')
 ) as products(category_slug, name, slug, description, price, inventory_count, image_url)
@@ -55,6 +54,115 @@ set category_id = excluded.category_id,
     inventory_count = excluded.inventory_count,
     image_url = excluded.image_url,
     is_active = excluded.is_active;
+
+insert into public.products (
+  category_id,
+  name,
+  slug,
+  description,
+  price,
+  inventory_count,
+  image_url,
+  is_active,
+  features,
+  specs,
+  list_price,
+  premium_discount_percent
+)
+select
+  categories.id,
+  '2023 Tesla Model 3 Long Range AWD',
+  '2023-tesla-model-3-long-range-awd',
+  'Experience all-electric performance with the 2023 Tesla Model 3 Long Range AWD. Featuring dual-motor all-wheel drive, a minimalist interior, advanced technology, and impressive electric driving range.',
+  28995.00,
+  1,
+  '',
+  true,
+  array[
+    'Long Range battery with up to 358 miles of EPA-estimated range',
+    'Dual-motor all-wheel drive for enhanced traction',
+    'Estimated 0-60 mph acceleration in 4.2 seconds',
+    '15-inch center touchscreen with built-in navigation',
+    'Over-the-air software updates',
+    'Premium black interior',
+    'Pearl White exterior finish',
+    'Panoramic glass roof',
+    'Tesla mobile app integration',
+    'Regenerative braking technology',
+    'Tesla Supercharger network compatibility',
+    'Bluetooth connectivity',
+    'Heated seating',
+    'Dual-zone climate control',
+    'Advanced driver-assistance features'
+  ]::text[],
+  '{
+    "Year": "2023",
+    "Make": "Tesla",
+    "Model": "Model 3",
+    "Trim": "Long Range AWD",
+    "Body Style": "Electric Sedan",
+    "Condition": "Pre-Owned",
+    "Seats": "5",
+    "Doors": "4",
+    "Mileage": "18,400 mi",
+    "0-60 mph": "4.2 sec",
+    "Exterior": "Pearl White",
+    "Interior": "Black",
+    "Drivetrain": "Dual Motor AWD",
+    "Transmission": "Single-Speed Automatic",
+    "Fuel Type": "100% Electric",
+    "Battery": "Long Range Lithium-Ion",
+    "Range": "Up to 358 miles (EPA-estimated)",
+    "Charging": "Tesla Supercharger Compatible",
+    "Infotainment": "15-inch Touchscreen",
+    "Navigation": "Built-In GPS Navigation"
+  }'::jsonb,
+  31995.00,
+  0
+from public.categories as categories
+where categories.slug = 'vehicles'
+on conflict (slug) do update
+set category_id = excluded.category_id,
+    name = excluded.name,
+    description = excluded.description,
+    price = excluded.price,
+    inventory_count = excluded.inventory_count,
+    image_url = excluded.image_url,
+    is_active = excluded.is_active,
+    features = excluded.features,
+    specs = excluded.specs,
+    list_price = excluded.list_price,
+    premium_discount_percent = excluded.premium_discount_percent,
+    updated_at = now();
+
+insert into public.product_images (
+  product_id,
+  image_url,
+  alt_text,
+  sort_order,
+  exterior_color
+)
+select
+  products.id,
+  images.image_url,
+  images.alt_text,
+  images.sort_order,
+  'solid-black'
+from public.products as products
+cross join (
+  values
+    ('solid_black_1.jpg', 'Solid Black Tesla Model 3 image 1', 1),
+    ('solid_black_2.jpg', 'Solid Black Tesla Model 3 image 2', 2),
+    ('solid_black_3.jpg', 'Solid Black Tesla Model 3 image 3', 3),
+    ('solid_black_4.jpg', 'Solid Black Tesla Model 3 image 4', 4)
+) as images(image_url, alt_text, sort_order)
+where products.slug = '2023-tesla-model-3-long-range-awd'
+  and not exists (
+    select 1
+    from public.product_images as existing_images
+    where existing_images.product_id = products.id
+      and existing_images.image_url = images.image_url
+  );
 
 update public.products
 set premium_discount_percent = 10

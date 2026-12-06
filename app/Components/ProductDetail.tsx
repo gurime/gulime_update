@@ -18,6 +18,7 @@ X,
 import { addProductToCart } from "../utils/cart";
 import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
+import PremiumBadge from "./PremiumBadge";
 import StarRating from "./StarRating";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
@@ -46,6 +47,7 @@ id: string;
 image_url: string;
 alt_text: string | null;
 sort_order: number;
+exterior_color: string | null;
 };
 
 type ProductCategory = {
@@ -67,6 +69,13 @@ status: "idle" | "success" | "error";
 products: RelatedProduct[];
 };
 
+const TESLA_DEMO_COLORS = [
+{ id: "pearl-white", name: "Pearl White", swatch: "#f3f4f6" },
+{ id: "solid-black", name: "Solid Black", swatch: "#1f2937" },
+{ id: "deep-blue", name: "Deep Blue", swatch: "#1d4ed8" },
+{ id: "red", name: "Red", swatch: "#dc2626" },
+] as const;
+
 function formatPrice(price: number) {
 return new Intl.NumberFormat("en-US", {
 style: "currency",
@@ -85,6 +94,9 @@ const [notFound, setNotFound] = useState(false);
 const [error, setError] = useState<string | null>(null);
 const [quantity, setQuantity] = useState("1");
 const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+const [selectedTeslaColorId, setSelectedTeslaColorId] = useState<
+(typeof TESLA_DEMO_COLORS)[number]["id"]
+>(TESLA_DEMO_COLORS[0].id);
 const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
 const imageViewerRef = useRef<HTMLDialogElement>(null);
 const [addingToCart, setAddingToCart] = useState(false);
@@ -126,7 +138,7 @@ const supabase = createClient();
 const { data, error: productError } = await supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order)",
+"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order, exterior_color)",
 )
 .eq("slug", slug)
 .eq("is_active", true)
@@ -144,11 +156,21 @@ const productData = data as Omit<
 Product,
 "deal_price" | "deal_discount_percent"
 >;
+const productImages =
+productData.product_images?.map((image) => ({
+...image,
+image_url:
+image.image_url.startsWith("http://") ||
+image.image_url.startsWith("https://")
+? image.image_url
+: supabase.storage.from("images").getPublicUrl(image.image_url).data.publicUrl,
+})) ?? null;
 const activeDealPrices = await getActiveDealPrices([productData.id]);
 if (!isMounted) return;
 const activeDeal = activeDealPrices.get(productData.id);
 const loadedProduct: Product = {
 ...productData,
+product_images: productImages,
 deal_price: activeDeal?.deal_price ?? null,
 deal_discount_percent: activeDeal?.discount_percent ?? 0,
 };
@@ -224,8 +246,40 @@ const isLowStock = product
 const features = product?.features?.filter((feature) => feature.trim()) ?? [];
 const specEntries = Object.entries(product?.specs ?? {});
 const relatedProductsLoading = relatedProductsState.status === "idle";
+const isTeslaModel3 =
+product !== null &&
+(product.slug.includes("tesla-model-3") ||
+product.name.toLocaleLowerCase().includes("tesla model 3"));
+const selectedTeslaColor =
+TESLA_DEMO_COLORS.find((color) => color.id === selectedTeslaColorId) ??
+TESLA_DEMO_COLORS[0];
+const selectedTeslaColorImages =
+product?.product_images?.filter(
+(image) => image.exterior_color === selectedTeslaColor.id,
+) ?? [];
+const hasSelectedTeslaColorPhotos =
+selectedTeslaColor.id === "pearl-white" || selectedTeslaColorImages.length > 0;
+const pearlWhiteGalleryImages = product
+? [
+...(product.image_url
+? [{ src: product.image_url, alt: product.name }]
+: []),
+...[...(product.product_images ?? [])]
+.sort((first, second) => first.sort_order - second.sort_order)
+.filter(
+(image) =>
+image.image_url !== product.image_url &&
+(image.exterior_color === "pearl-white" ||
+image.exterior_color === null),
+)
+.map((image) => ({
+src: image.image_url,
+alt: image.alt_text?.trim() || product.name,
+})),
+]
+: [];
 
-const galleryImages = product
+const productGalleryImages = product
 ? [
 ...(product.image_url
 ? [{ src: product.image_url, alt: product.name }]
@@ -239,6 +293,18 @@ alt: image.alt_text?.trim() || product.name,
 })),
 ]
 : [];
+const selectedTeslaGalleryImages =
+selectedTeslaColor.id === "pearl-white" || !hasSelectedTeslaColorPhotos
+? pearlWhiteGalleryImages
+: [...selectedTeslaColorImages]
+.sort((first, second) => first.sort_order - second.sort_order)
+.map((image) => ({
+src: image.image_url,
+alt: image.alt_text?.trim() || product?.name || "Vehicle",
+}));
+const galleryImages = isTeslaModel3
+? selectedTeslaGalleryImages
+: productGalleryImages;
 const selectedImage =
 galleryImages[selectedImageIndex] ?? galleryImages[0] ?? null;
 
@@ -304,7 +370,7 @@ href="/#products"
 className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-emerald-900 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
 >
 <ArrowLeft aria-hidden="true" className="size-4" />
-Back to shopping
+Continue Shopping
 </Link>
 
 {loading ? (
@@ -383,7 +449,7 @@ src={selectedImage.src}
 alt={selectedImage.alt}
 fill
 unoptimized
-priority
+loading="eager"
 sizes="(max-width: 1024px) 100vw, 55vw"
 className="object-contain p-2 sm:p-4"
 />
@@ -453,12 +519,13 @@ selectedImageIndex === index
 }`}
 >
 <Image
-src={image.src}
-alt=""
-fill
-unoptimized
-sizes="80px"
-className="object-contain p-1"
+  src={image.src}
+  alt=""
+  fill
+  unoptimized
+  loading="eager"
+  sizes="80px"
+  className="object-contain p-1"
 />
 </button>
 ))}
@@ -514,6 +581,7 @@ src={selectedImage.src}
 alt={selectedImage.alt}
 fill
 unoptimized
+loading="eager"
 sizes="100vw"
 className="object-contain"
 />
@@ -568,21 +636,69 @@ className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700"
 {formatPrice(displayedPrice)}
 </p>
 {displayedPrice < product.price ? (
-<p className="mt-1 text-sm text-slate-600">
+<div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-600">
 <span className="sr-only">Regular price: </span>
 <s>{formatPrice(product.price)}</s>
-<span className="ml-2 font-semibold text-rose-700">
-{isDealPrice
-? `${product.deal_discount_percent}% off`
-: "Gulime Premium price"}
+{isDealPrice ? (
+<span className="font-semibold text-rose-700">
+{product.deal_discount_percent}% Gulime Deal
 </span>
-</p>
+) : (
+<PremiumBadge />
+)}
+</div>
 ) : product.list_price != null && product.list_price > product.price ? (
 <p className="mt-1 text-sm text-slate-600">
 <span className="sr-only">List price: </span>
 <s>{formatPrice(product.list_price)}</s>
 </p>
 ) : null}
+{isTeslaModel3 && (
+<fieldset className="mt-5 border-t border-slate-200 pt-5">
+<legend className="text-sm font-semibold text-slate-950">
+Demo exterior color
+</legend>
+<div className="mt-3 flex flex-wrap gap-2">
+{TESLA_DEMO_COLORS.map((color) => {
+const isSelected = selectedTeslaColorId === color.id;
+const isPreview = color.id !== "pearl-white";
+
+return (
+<button
+key={color.id}
+type="button"
+aria-pressed={isSelected}
+aria-label={`Select ${color.name}${isPreview ? " preview color" : ""}`}
+onClick={() => {
+setSelectedTeslaColorId(color.id);
+setSelectedImageIndex(0);
+}}
+className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+isSelected
+? "border-emerald-700 bg-emerald-50 text-emerald-950 ring-2 ring-emerald-700/20"
+: "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
+}`}
+>
+<span
+aria-hidden="true"
+className="size-4 shrink-0 rounded-full border border-slate-300"
+style={{ backgroundColor: color.swatch }}
+/>
+{color.name}
+{isPreview && (
+<span className="text-xs text-slate-500">preview</span>
+)}
+</button>
+);
+})}
+</div>
+<p className="mt-2 text-xs leading-5 text-slate-600">
+{hasSelectedTeslaColorPhotos
+? `Showing ${selectedTeslaColor.name} photos. This preview doesn't change the Pearl White listing, price, or inventory.`
+: `No ${selectedTeslaColor.name} photos are linked yet, so Pearl White photos are shown. This preview doesn't change the listing, price, or inventory.`}
+</p>
+</fieldset>
+)}
 <div className="mt-5 border-t border-slate-200 pt-5">
 <h2 className="text-sm font-semibold text-slate-950">About this item</h2>
 {features.length > 0 ? (
@@ -706,21 +822,19 @@ className="text-lg font-semibold text-slate-950"
 >
 Product information
 </h2>
-<table className="mt-4 w-full text-left text-sm">
-<tbody>
+<dl className="mt-4 grid grid-cols-1 gap-x-8 text-sm sm:grid-cols-2 lg:grid-cols-3">
 {specEntries.map(([label, value]) => (
-<tr key={label} className="border-t border-slate-100 first:border-t-0">
-<th
-scope="row"
-className="w-2/5 bg-slate-50 px-4 py-3 font-semibold text-slate-700 sm:w-1/3"
+<div
+key={label}
+className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-3 border-b border-slate-100 py-3 last:border-b-0"
 >
+<dt className="font-semibold text-slate-700">
 {label}
-</th>
-<td className="px-4 py-3 text-slate-800">{value}</td>
-</tr>
+</dt>
+<dd className="min-w-0 wrap-break-word text-slate-800">{value}</dd>
+</div>
 ))}
-</tbody>
-</table>
+</dl>
 </section>
 )}
 {category &&
