@@ -13,6 +13,7 @@ Expand,
 LoaderCircle,
 Package,
 ShoppingBag,
+Truck,
 X,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
@@ -21,6 +22,22 @@ import {
 TESLA_EXTERIOR_COLORS,
 type TeslaExteriorColorId,
 } from "../utils/teslaColors";
+import {
+DEFAULT_TESLA_BUILD,
+getTeslaExteriorPriceDelta,
+getTeslaBuildHighlights,
+getTeslaBuildMonthlyEstimate,
+getTeslaBuildPurchasePrice,
+getTeslaBuildSpecifications,
+TESLA_DRIVER_ASSISTANCE_MONTHLY_ESTIMATE,
+TESLA_INTERIOR_OPTIONS,
+TESLA_TRIM_OPTIONS,
+TESLA_WHEEL_OPTIONS,
+type TeslaBuildConfiguration,
+type TeslaInteriorId,
+type TeslaTrimId,
+type TeslaWheelId,
+} from "../utils/teslaConfigurator";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
 import PremiumBadge from "./PremiumBadge";
 import StarRating from "./StarRating";
@@ -52,6 +69,7 @@ image_url: string;
 alt_text: string | null;
 sort_order: number;
 exterior_color: string | null;
+inventory_count: number | null;
 };
 
 type ProductCategory = {
@@ -92,23 +110,62 @@ const [error, setError] = useState<string | null>(null);
 const [quantity, setQuantity] = useState("1");
 const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 const [selectedTeslaColorId, setSelectedTeslaColorId] =
-useState<TeslaExteriorColorId>(TESLA_EXTERIOR_COLORS[0].id);
+useState<TeslaExteriorColorId>(DEFAULT_TESLA_BUILD.exteriorColor);
+const [selectedTeslaTrimId, setSelectedTeslaTrimId] =
+useState<TeslaTrimId>(DEFAULT_TESLA_BUILD.trimId);
+const [selectedTeslaInteriorId, setSelectedTeslaInteriorId] =
+useState<TeslaInteriorId>(DEFAULT_TESLA_BUILD.interiorId);
+const [selectedTeslaWheelId, setSelectedTeslaWheelId] =
+useState<TeslaWheelId>(DEFAULT_TESLA_BUILD.wheelId);
+const [hasDriverAssistance, setHasDriverAssistance] = useState(
+DEFAULT_TESLA_BUILD.driverAssistance,
+);
 const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
 const imageViewerRef = useRef<HTMLDialogElement>(null);
 const [addingToCart, setAddingToCart] = useState(false);
 const [notice, setNotice] = useState<string | null>(null);
 const [addedToCart, setAddedToCart] = useState(false);
 const { isPremium } = usePremiumStatus();
-const isOutOfStock = product ? product.inventory_count <= 0 : false;
+const isTeslaModel3 =
+product !== null &&
+(product.slug.includes("tesla-model-3") ||
+product.name.toLocaleLowerCase().includes("tesla model 3"));
+const selectedTeslaColor =
+TESLA_EXTERIOR_COLORS.find((color) => color.id === selectedTeslaColorId) ??
+TESLA_EXTERIOR_COLORS[0];
+const teslaBuildConfiguration: TeslaBuildConfiguration = {
+trimId: selectedTeslaTrimId,
+exteriorColor: selectedTeslaColor.id,
+interiorId: selectedTeslaInteriorId,
+wheelId: selectedTeslaWheelId,
+driverAssistance: hasDriverAssistance,
+};
+const selectedTeslaColorImages =
+product?.product_images?.filter(
+(image) => image.exterior_color === selectedTeslaColor.id,
+) ?? [];
+const selectedTeslaColorInventory = [...selectedTeslaColorImages]
+.sort((first, second) => first.sort_order - second.sort_order)
+.find((image) => image.inventory_count !== null)?.inventory_count;
+const availableInventory = product
+? isTeslaModel3
+? selectedTeslaColorInventory ?? product.inventory_count
+: product.inventory_count
+: 0;
+const isOutOfStock = availableInventory <= 0;
+const configuredPurchasePrice = isTeslaModel3
+? getTeslaBuildPurchasePrice(teslaBuildConfiguration)
+: product?.price ?? 0;
 const displayedPrice = product
 ? getBestProductPrice({
-price: product.price,
-dealPrice: product.deal_price,
+price: configuredPurchasePrice,
+dealPrice: isTeslaModel3 ? null : product.deal_price,
 isPremium,
 premiumDiscountPercent: product.premium_discount_percent,
 })
 : 0;
 const isDealPrice =
+!isTeslaModel3 &&
 product?.deal_price !== null &&
 product?.deal_price !== undefined &&
 product.deal_price < product.price &&
@@ -118,7 +175,7 @@ const validQuantity =
 product !== null &&
 Number.isInteger(selectedQuantity) &&
 selectedQuantity >= 1 &&
-selectedQuantity <= product.inventory_count;
+selectedQuantity <= availableInventory;
 
 useEffect(() => {
 let isMounted = true;
@@ -134,7 +191,7 @@ const supabase = createClient();
 const { data, error: productError } = await supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order, exterior_color)",
+"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order, exterior_color, inventory_count)",
 )
 .eq("slug", slug)
 .eq("is_active", true)
@@ -237,37 +294,27 @@ isMounted = false;
 };
 }, [product?.category_id, product?.id]);
 
-const isLowStock = product
-? product.inventory_count > 0 && product.inventory_count <= 5
-: false;
-const isTeslaModel3 =
-product !== null &&
-(product.slug.includes("tesla-model-3") ||
-product.name.toLocaleLowerCase().includes("tesla model 3"));
-const selectedTeslaColor =
-TESLA_EXTERIOR_COLORS.find((color) => color.id === selectedTeslaColorId) ??
-TESLA_EXTERIOR_COLORS[0];
 const features =
-product?.features
+isTeslaModel3
+? getTeslaBuildHighlights(teslaBuildConfiguration)
+: product?.features
 ?.filter((feature) => feature.trim())
 .map((feature) =>
-isTeslaModel3 && feature.toLocaleLowerCase().includes("exterior finish")
+feature.toLocaleLowerCase().includes("exterior finish")
 ? `${selectedTeslaColor.name} exterior finish`
 : feature,
 ) ?? [];
-const specEntries = Object.entries(product?.specs ?? {}).map(
+const specEntries = isTeslaModel3
+? getTeslaBuildSpecifications(teslaBuildConfiguration)
+: Object.entries(product?.specs ?? {}).map(
 ([label, value]) => [
 label,
-isTeslaModel3 && label.toLocaleLowerCase() === "exterior"
+label.toLocaleLowerCase() === "exterior"
 ? selectedTeslaColor.name
 : value,
 ] as const,
 );
 const relatedProductsLoading = relatedProductsState.status === "idle";
-const selectedTeslaColorImages =
-product?.product_images?.filter(
-(image) => image.exterior_color === selectedTeslaColor.id,
-) ?? [];
 const hasSelectedTeslaColorPhotos =
 selectedTeslaColor.id === "pearl-white" || selectedTeslaColorImages.length > 0;
 const pearlWhiteGalleryImages = product
@@ -351,8 +398,9 @@ try {
 const result = await addProductToCart(
 product.id,
 selectedQuantity,
-product.inventory_count,
+availableInventory,
 isTeslaModel3 ? selectedTeslaColor.id : "",
+isTeslaModel3 ? teslaBuildConfiguration : null,
 );
 if (result === "sign-in-required") {
 const returnPath = `/products/${encodeURIComponent(product.slug)}`;
@@ -365,7 +413,7 @@ return;
 }
 if (result === "variant-updated") {
 setNotice(
-`${product.name} color updated to ${selectedTeslaColor.name} in your cart.`,
+`${product.name} configuration updated in your cart.`,
 );
 setAddedToCart(true);
 return;
@@ -640,7 +688,7 @@ className="absolute right-2 top-1/2 z-20 inline-flex size-11 -translate-y-1/2 it
 </p>
 )}
 <h1 className="mt-2 text-2xl font-semibold leading-tight tracking-tight text-slate-950 sm:text-3xl">
-{product.name}
+{isTeslaModel3 ? "Build your Model 3" : product.name}
 </h1>
 {product.rating_count > 0 && (
 <div
@@ -653,6 +701,64 @@ className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700"
 <span>{product.rating_count.toLocaleString("en-US")} ratings</span>
 </div>
 )}
+{isTeslaModel3 && (
+<fieldset className="mt-5 border-t border-slate-200 pt-5">
+<legend className="text-sm font-semibold text-slate-950">
+Choose trim and drivetrain
+</legend>
+<div className="mt-3 grid gap-2 sm:grid-cols-2">
+{TESLA_TRIM_OPTIONS.map((trim) => {
+const isSelected = selectedTeslaTrimId === trim.id;
+
+return (
+<button
+key={trim.id}
+type="button"
+aria-pressed={isSelected}
+onClick={() => setSelectedTeslaTrimId(trim.id)}
+className={`flex min-h-20 flex-col items-start justify-center rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+isSelected
+? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-700/20"
+: "border-slate-200 bg-white hover:border-slate-400"
+}`}
+>
+<span className="font-semibold text-slate-950">
+{trim.name} · {trim.drivetrain}
+</span>
+<span className="mt-1 text-sm text-slate-600">
+ {formatPrice(trim.purchasePrice)} ·{" "}
+{formatPrice(trim.monthlyEstimate)}/mo estimate
+</span>
+</button>
+);
+})}
+</div>
+</fieldset>
+)}
+{isTeslaModel3 ? (
+<div className="mt-5 rounded-xl bg-slate-50 p-4">
+<p className="text-xs font-semibold uppercase tracking-wide text-slate-600">
+ One-time purchase total
+</p>
+<p className="mt-1 text-3xl font-bold tracking-tight text-slate-950">
+{formatPrice(displayedPrice)}
+</p>
+<p className="mt-2 text-sm font-medium text-slate-800">
+ Monthly estimate:{" "}
+{formatPrice(getTeslaBuildMonthlyEstimate(teslaBuildConfiguration))}/mo
+</p>
+{hasDriverAssistance && (
+<p className="mt-1 text-xs text-slate-600">
+Includes the ${TESLA_DRIVER_ASSISTANCE_MONTHLY_ESTIMATE}/mo
+driver-assistance subscription estimate.
+</p>
+)}
+<p className="mt-2 text-xs leading-5 text-slate-500">
+Illustrative demo pricing only; not a Tesla offer or financing quote.
+</p>
+</div>
+) : (
+<>
 <p className="mt-5 text-3xl font-bold tracking-tight text-slate-950">
 {formatPrice(displayedPrice)}
 </p>
@@ -674,6 +780,8 @@ className="mt-3 flex flex-wrap items-center gap-2 text-sm text-slate-700"
 <s>{formatPrice(product.list_price)}</s>
 </p>
 ) : null}
+                </>
+)}
 {isTeslaModel3 && (
 <fieldset className="mt-5 border-t border-slate-200 pt-5">
 <legend className="text-sm font-semibold text-slate-950">
@@ -699,6 +807,7 @@ disabled={!hasColorPhotos}
 onClick={() => {
 setSelectedTeslaColorId(color.id);
 setSelectedImageIndex(0);
+setQuantity("1");
 }}
 className={`inline-flex min-h-10 items-center gap-2 rounded-full border px-3 py-2 text-sm font-medium transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
 isSelected
@@ -714,6 +823,11 @@ className="size-4 shrink-0 rounded-full border border-slate-300"
 style={{ backgroundColor: color.swatch }}
 />
 {color.name}
+{getTeslaExteriorPriceDelta(color.id) > 0 && (
+<span className="text-xs text-slate-500">
++{formatPrice(getTeslaExteriorPriceDelta(color.id))}
+</span>
+)}
 {!hasColorPhotos && (
 <span className="text-xs text-slate-500">coming soon</span>
 )}
@@ -727,6 +841,97 @@ style={{ backgroundColor: color.swatch }}
 : `No ${selectedTeslaColor.name} photos are linked yet, so Pearl White photos are shown.`}
 </p>
 </fieldset>
+)}
+{isTeslaModel3 && (
+<>
+<fieldset className="mt-5 border-t border-slate-200 pt-5">
+<legend className="text-sm font-semibold text-slate-950">
+Interior
+</legend>
+<div className="mt-3 grid gap-2 sm:grid-cols-2">
+{TESLA_INTERIOR_OPTIONS.map((interior) => {
+const isSelected = selectedTeslaInteriorId === interior.id;
+
+return (
+<button
+key={interior.id}
+type="button"
+aria-pressed={isSelected}
+onClick={() => setSelectedTeslaInteriorId(interior.id)}
+className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+isSelected
+? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-700/20"
+: "border-slate-200 bg-white hover:border-slate-400"
+}`}
+>
+<span className="font-medium text-slate-900">{interior.name}</span>
+<span className="text-sm text-slate-600">
+{interior.purchasePrice
+? `+${formatPrice(interior.purchasePrice)}`
+: "Included"}
+</span>
+</button>
+);
+})}
+</div>
+</fieldset>
+<fieldset className="mt-5 border-t border-slate-200 pt-5">
+<legend className="text-sm font-semibold text-slate-950">
+Wheels
+</legend>
+<div className="mt-3 grid gap-2 sm:grid-cols-2">
+{TESLA_WHEEL_OPTIONS.map((wheel) => {
+const isSelected = selectedTeslaWheelId === wheel.id;
+
+return (
+<button
+key={wheel.id}
+type="button"
+aria-pressed={isSelected}
+onClick={() => setSelectedTeslaWheelId(wheel.id)}
+className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+isSelected
+? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-700/20"
+: "border-slate-200 bg-white hover:border-slate-400"
+}`}
+>
+<span className="font-medium text-slate-900">{wheel.name}</span>
+<span className="text-sm text-slate-600">
+{wheel.purchasePrice
+? `+${formatPrice(wheel.purchasePrice)}`
+: "Included"}
+</span>
+</button>
+);
+})}
+</div>
+</fieldset>
+<label className="mt-5 flex cursor-pointer items-start gap-3 border-t border-slate-200 pt-5">
+<input
+type="checkbox"
+checked={hasDriverAssistance}
+onChange={(event) =>
+setHasDriverAssistance(event.currentTarget.checked)
+}
+className="mt-1 size-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-700"
+/>
+<span>
+<span className="block text-sm font-semibold text-slate-950">
+Full Self-Driving (Supervised)
+</span>
+<span className="mt-1 block text-sm text-slate-600">
+Optional estimate: $
+{TESLA_DRIVER_ASSISTANCE_MONTHLY_ESTIMATE}/month. Not included in
+the one-time vehicle total.
+</span>
+<span className="mt-1 block text-xs text-black">
+Your vehicle will be able to drive itself almost anywhere with minimal driver intervention. 
+Full Self-Driving capability is designed for active supervision and does not make the vehicle autonomous. 
+The availability of features may vary by country and state. Learn more about Full Self-Driving capability.
+</span>
+</span>
+</label>
+</>
 )}
 <div className="mt-5 border-t border-slate-200 pt-5">
 <h2 className="text-sm font-semibold text-slate-950">About this item</h2>
@@ -760,26 +965,53 @@ className="mt-0.5 size-5 shrink-0 text-emerald-700"
 className={`text-sm font-semibold ${
 isOutOfStock
 ? "text-rose-800"
-: isLowStock
-? "text-orange-700"
-: "text-emerald-900"
+: "text-emerald-600"
 }`}
 >
 {isOutOfStock
 ? "Currently unavailable"
-: isLowStock
-? `Only ${product.inventory_count} left in stock - order soon`
+: availableInventory <= 5
+? `Only ${availableInventory} left in stock - order soon`
 : "In stock"}
 </p>
-<p className="mt-1 text-xs leading-5 text-slate-600">
-{isOutOfStock
-? "Check back later for availability."
-: isLowStock
-? "Availability is limited for this item."
-: `${product.inventory_count} available in the demo catalog.`}
+<p className="mt-1 text-xs leading-5 text-gray-600">
+  {isOutOfStock
+    ? "We’re working to restock this product."
+    : "Available for immediate purchase."}
 </p>
 </div>
 </div>
+{!isOutOfStock && (
+<div className="mt-4 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
+<Truck
+aria-hidden="true"
+className="mt-0.5 size-5 shrink-0 text-emerald-700"
+/>
+<div>
+<p className="text-sm font-semibold text-slate-900">
+Estimated delivery
+</p>
+<p className="mt-1 text-sm font-medium text-slate-800">
+{category?.slug === "vehicles"
+? "7–14 business days"
+: isPremium
+? "2 business days with Gulime Premium"
+: "2–4 business days"}
+</p>
+<p className="mt-1 text-xs leading-5 text-slate-600">
+{category?.slug === "vehicles"
+? "Vehicle delivery estimates apply to all shoppers."
+: isPremium
+? "Your Premium delivery estimate; shipping charges are unchanged."
+: "Gulime Premium members see a 2-business-day estimate on eligible products."}
+</p>
+<p className="mt-4 text-xs leading-5 text-slate-500">
+  Product information, pricing, and availability are provided
+  to help customers explore their options.
+</p>
+</div>
+</div>
+)}
 <div className="mt-5 flex flex-wrap items-center gap-3">
 <label
 htmlFor="product-quantity"
@@ -791,7 +1023,7 @@ Quantity
 id="product-quantity"
 type="number"
 min="1"
-max={product.inventory_count}
+max={availableInventory}
 step="1"
 value={quantity}
 onChange={(event) => setQuantity(event.currentTarget.value)}
@@ -834,9 +1066,9 @@ View your cart
 </div>
 )}
 
-<p className="mt-4 text-xs leading-5 text-slate-500">
-Demo catalog item. Prices and availability are examples;
-checkout is not enabled yet.
+<p className="mt-1 text-xs leading-5 text-slate-500">
+  Product purchases are completed directly through the respective
+  manufacturer&apos;s or authorized retailer&apos;s website.
 </p>
 </section>
 </div>

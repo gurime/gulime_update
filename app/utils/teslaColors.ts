@@ -1,7 +1,7 @@
 export const TESLA_EXTERIOR_COLORS = [
   { id: "pearl-white", name: "Pearl White", swatch: "#f3f4f6" },
   { id: "solid-black", name: "Solid Black", swatch: "#1f2937" },
-  { id: "pearl-red", name: "Pearl Red", swatch: "#dc2626" },
+  { id: "ultra-red", name: "Ultra Red", swatch: "#dc2626" },
   { id: "marine-blue", name: "Marine Blue", swatch: "#1d4ed8" },
 ] as const;
 

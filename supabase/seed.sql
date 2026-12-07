@@ -58,14 +58,14 @@ set category_id = excluded.category_id,
 update public.product_images as existing_images
 set image_url = images.image_url,
     alt_text = images.alt_text,
-    exterior_color = 'solid-black'
+    exterior_color = 'ultra-red'
 from public.products as products
 cross join (
   values
-    ('solid_black_1.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_1.jpg', 'Solid Black Tesla Model 3 image 1', 1),
-    ('solid_black_2.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_2.jpg', 'Solid Black Tesla Model 3 image 2', 2),
-    ('solid_black_3.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_3.jpg', 'Solid Black Tesla Model 3 image 3', 3),
-    ('solid_black_4.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_4.jpg', 'Solid Black Tesla Model 3 image 4', 4)
+    ('ultra_red_1.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_1.jpg', 'Ultra Red ', 1),
+    ('ultra_red_2.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_2.jpg', 'Ultra Red ', 2),
+    ('ultra_red_3.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_3.jpg', 'Ultra Red ', 3),
+    ('ultra_red_4.jpg', 'https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_4.jpg', 'Ultra Red ', 4)
 ) as images(image_filename, image_url, alt_text, sort_order)
 where existing_images.product_id = products.id
   and products.slug = 'tesla-model-3-long-range'
@@ -88,14 +88,14 @@ select
   images.image_url,
   images.alt_text,
   images.sort_order,
-  'solid-black'
+  'ultra-red'
 from public.products as products
 cross join (
   values
-    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_1.jpg', 'Solid Black Tesla Model 3 image 1', 1),
-    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_2.jpg', 'Solid Black Tesla Model 3 image 2', 2),
-    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_3.jpg', 'Solid Black Tesla Model 3 image 3', 3),
-    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/solid_black_4.jpg', 'Solid Black Tesla Model 3 image 4', 4)
+    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_1.jpg', 'Ultra Red', 1),
+    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_2.jpg', 'Ultra Red', 2),
+    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_3.jpg', 'Ultra Red', 3),
+    ('https://ijocdcccmnizzdvwkdjs.supabase.co/storage/v1/object/public/images/ultra_red_4.jpg', 'Ultra Red', 4)
 ) as images(image_url, alt_text, sort_order)
 where products.slug = 'tesla-model-3-long-range'
   and not exists (
@@ -104,4 +104,41 @@ where products.slug = 'tesla-model-3-long-range'
     where existing_images.product_id = products.id
       and existing_images.image_url = images.image_url
   );
+
+update public.products
+set name = 'Tesla Model 3 | Build Demo',
+    description = 'Configure a Model 3 demo with different trims, exterior colors, interiors, wheels, and optional driver assistance. All prices and availability are illustrative; no vehicle is sold or ordered.',
+    price = 38990,
+    list_price = null,
+    inventory_count = 5,
+    image_url = coalesce(
+      (
+        select images.image_url
+        from public.product_images as images
+        where images.product_id = products.id
+          and images.exterior_color = 'pearl-white'
+        order by images.sort_order, images.created_at
+        limit 1
+      ),
+      image_url
+    ),
+    features = array[
+      'Choose a demo trim and drivetrain',
+      'Configure exterior color and interior',
+      'Select wheel options',
+      'Optional driver-assistance subscription',
+      'Illustrative demo pricing only'
+    ]::text[],
+    specs = '{
+      "Make": "Tesla",
+      "Model": "Model 3",
+      "Trim": "Choose a configuration",
+      "Drivetrain": "Varies by trim",
+      "Exterior": "Choose a color",
+      "Interior": "Choose an interior",
+      "Wheels": "Choose wheels",
+      "Configuration": "Demo only"
+    }'::jsonb,
+    updated_at = now()
+where slug = 'tesla-model-3-long-range';
 

@@ -20,6 +20,12 @@ import {
 getDefaultTeslaExteriorColor,
 getTeslaExteriorColorName,
 } from "../utils/teslaColors";
+import {
+formatTeslaBuildOptions,
+getTeslaBuildMonthlyEstimate,
+getTeslaBuildPurchasePrice,
+parseTeslaBuildConfiguration,
+} from "../utils/teslaConfigurator";
 import { hasActivePremiumSubscription } from "../utils/premium";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
@@ -39,6 +45,7 @@ product_images: {
 image_url: string;
 exterior_color: string | null;
 sort_order: number;
+inventory_count: number | null;
 }[] | null;
 };
 
@@ -47,6 +54,7 @@ product_id: string;
 exterior_color: string;
 quantity: number;
 saved_for_later: boolean;
+vehicle_configuration: unknown;
 products: CartProduct | CartProduct[] | null;
 };
 
@@ -90,12 +98,54 @@ const colorImage = product.product_images
 return colorImage?.image_url || product.image_url;
 }
 
+function getCartBuildConfiguration(line: CartLine) {
+return parseTeslaBuildConfiguration(line.vehicle_configuration);
+}
+
+function getCartLineRegularPrice(
+line: CartLine,
+product: CartProduct,
+configuration = getCartBuildConfiguration(line),
+) {
+return configuration
+? getTeslaBuildPurchasePrice(configuration)
+: product.price;
+}
+
+function getCartLinePrice(
+line: CartLine,
+product: CartProduct,
+isPremium: boolean,
+) {
+const configuration = getCartBuildConfiguration(line);
+return getBestProductPrice({
+price: getCartLineRegularPrice(line, product, configuration),
+dealPrice: configuration ? null : product.deal_price,
+isPremium,
+premiumDiscountPercent: product.premium_discount_percent,
+});
+}
+
+function getCartLineInventory(line: CartLine, product: CartProduct) {
+if (!line.exterior_color || !product.product_images?.length) {
+return product.inventory_count;
+}
+
+return (
+[...product.product_images]
+ .filter((image) => image.exterior_color === line.exterior_color)
+ .sort((first, second) => first.sort_order - second.sort_order)
+ .find((image) => image.inventory_count !== null)?.inventory_count ??
+ product.inventory_count
+);
+}
+
 async function loadCartLines(userId: string): Promise<CartLine[]> {
   const supabase = createClient();
   const { data, error } = await supabase
     .from("cart_items")
     .select(
-      "product_id, exterior_color, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(image_url, exterior_color, sort_order))",
+      "product_id, exterior_color, vehicle_configuration, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(image_url, exterior_color, sort_order, inventory_count))",
     )
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
@@ -357,19 +407,15 @@ isMounted = false;
 
 const subtotal = cartLines.reduce((total, line) => {
 const product = getProduct(line);
-const unitPrice = product
-? getBestProductPrice({
-price: product.price,
-dealPrice: product.deal_price,
-isPremium,
-premiumDiscountPercent: product.premium_discount_percent,
-})
-: 0;
+const unitPrice = product ? getCartLinePrice(line, product, isPremium) : 0;
 return total + unitPrice * line.quantity;
 }, 0);
 const regularSubtotal = cartLines.reduce((total, line) => {
 const product = getProduct(line);
-return total + (product?.price ?? 0) * line.quantity;
+return (
+total +
+(product ? getCartLineRegularPrice(line, product) : 0) * line.quantity
+);
 }, 0);
 const totalSavings = regularSubtotal - subtotal;
 const hasPremiumEligibleItems = cartLines.some((line) => {
@@ -383,6 +429,15 @@ line: CartLine,
 changes: Partial<Pick<CartLine, "quantity" | "saved_for_later">>,
 ) => {
 if (!userId) return;
+const product = getProduct(line);
+if (
+changes.quantity !== undefined &&
+product &&
+changes.quantity > getCartLineInventory(line, product)
+) {
+setError("That quantity exceeds this item's available stock.");
+return;
+}
 
 setBusyProductId(line.product_id);
 setError(null);
@@ -607,19 +662,22 @@ Cart items
 {cartLines.map((line) => {
 const product = getProduct(line);
 const busy = busyProductId === line.product_id;
+const buildConfiguration = getCartBuildConfiguration(line);
+const regularPrice = product
+? getCartLineRegularPrice(line, product, buildConfiguration)
+: 0;
 const unitPrice = product
-? getBestProductPrice({
-price: product.price,
-dealPrice: product.deal_price,
-isPremium,
-premiumDiscountPercent: product.premium_discount_percent,
-})
+? getCartLinePrice(line, product, isPremium)
+: 0;
+const availableInventory = product
+? getCartLineInventory(line, product)
 : 0;
 const dealPriceApplied =
+!buildConfiguration &&
 product?.deal_price !== null &&
 product?.deal_price !== undefined &&
 product.deal_price === unitPrice &&
-product.deal_price < product.price;
+product.deal_price < regularPrice;
 
 return (
 <li
@@ -650,10 +708,21 @@ className="object-cover"
 Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 </p>
 )}
+{buildConfiguration && (
+<div className="mt-2 space-y-1 text-sm text-slate-600">
+{formatTeslaBuildOptions(buildConfiguration).map((option) => (
+<p key={option}>{option}</p>
+))}
+<p className="font-medium text-slate-700">
+Demo monthly estimate:{" "}
+{formatPrice(getTeslaBuildMonthlyEstimate(buildConfiguration))}/mo
+</p>
+</div>
+)}
 <p className="mt-1 text-sm text-slate-600">
 {product
-? product.inventory_count > 0
-? `${product.inventory_count} available`
+? availableInventory > 0
+? `${availableInventory} available in this configuration`
 : "Currently out of stock"
 : "This product is no longer available."}
 </p>
@@ -663,9 +732,9 @@ Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 <p className="text-lg font-bold text-slate-950">
 {formatPrice(unitPrice * line.quantity)}
 </p>
-{unitPrice < product.price ? (
+{unitPrice < regularPrice ? (
 <p className="text-xs text-slate-500 line-through">
-{formatPrice(product.price * line.quantity)}
+{formatPrice(regularPrice * line.quantity)}
 </p>
 ) : null}
 {dealPriceApplied && (
@@ -704,7 +773,7 @@ type="button"
 aria-label="Increase quantity"
 disabled={
 busy ||
-line.quantity >= product.inventory_count
+line.quantity >= availableInventory
 }
 onClick={() =>
 void updateLine(line, {
@@ -776,13 +845,15 @@ Saved for later
 {savedLines.map((line) => {
 const product = getProduct(line);
 const busy = busyProductId === line.product_id;
+const buildConfiguration = getCartBuildConfiguration(line);
+const regularPrice = product
+? getCartLineRegularPrice(line, product, buildConfiguration)
+: 0;
 const savedPrice = product
-? getBestProductPrice({
-price: product.price,
-dealPrice: product.deal_price,
-isPremium,
-premiumDiscountPercent: product.premium_discount_percent,
-})
+? getCartLinePrice(line, product, isPremium)
+: 0;
+const availableInventory = product
+? getCartLineInventory(line, product)
 : 0;
 
 return (
@@ -816,10 +887,21 @@ className="object-cover"
 Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 </p>
 )}
+{buildConfiguration && (
+<div className="mt-2 space-y-1 text-sm text-slate-600">
+{formatTeslaBuildOptions(buildConfiguration).map((option) => (
+<p key={option}>{option}</p>
+))}
+<p className="font-medium text-slate-700">
+Demo monthly estimate:{" "}
+{formatPrice(getTeslaBuildMonthlyEstimate(buildConfiguration))}/mo
+</p>
+</div>
+)}
 <p className="mt-1 text-sm text-slate-600">
 {product
-? product.inventory_count > 0
-? `${product.inventory_count} available`
+? availableInventory > 0
+? `${availableInventory} available in this configuration`
 : "Currently out of stock"
 : "This product is no longer available."}
 </p>
@@ -829,9 +911,9 @@ Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 <p className="text-lg font-bold text-slate-950">
 {formatPrice(savedPrice)}
 </p>
-{savedPrice < product.price && (
+{savedPrice < regularPrice && (
 <p className="text-xs text-slate-500 line-through">
-{formatPrice(product.price)}
+{formatPrice(regularPrice)}
 </p>
 )}
 </div>
@@ -843,14 +925,14 @@ type="button"
 disabled={
 busy ||
 !product ||
-product.inventory_count <= 0
+availableInventory <= 0
 }
 onClick={() =>
 void updateLine(line, {
 saved_for_later: false,
 quantity: Math.min(
 line.quantity,
-product?.inventory_count ?? 0,
+availableInventory,
 ),
 })
 }

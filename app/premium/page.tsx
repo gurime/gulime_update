@@ -78,6 +78,7 @@ The Tesla Model 3 Long Range (Demo) is a demo product with placeholder price and
 {[
 "Special pricing on products marked with the Gulime Premium badge.",
 "Premium savings are shown in your cart when your membership is active.",
+"A 2-business-day delivery estimate on eligible non-vehicle products (demo only).",
 "More eligible products can be added as the demo catalog grows.",
 ].map((benefit) => (
 <div
