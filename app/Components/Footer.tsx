@@ -58,7 +58,7 @@ className="h-auto w-40"
 />
 </Link>
 <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">
-Discover more of what you love, all in one marketplace.
+Discover more of what you love, all in one Gulime.
 </p>
 </div>
 

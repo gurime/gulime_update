@@ -208,13 +208,13 @@ return (
 <section className="bg-[#073b32] text-white">
 <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
 <p className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald-200">
-Gulime offers
+Gulime Deals
 </p>
 <h1 className="mt-3 text-3xl font-semibold tracking-tight sm:text-5xl">
 {slug ? deals[0]?.title ?? "Current deals" : "Deals worth a look"}
 </h1>
 <p className="mt-4 max-w-2xl text-sm leading-6 text-emerald-50 sm:text-base">
-Browse current offers across the Gulime collection. Deal prices are
+Browse current deals across the Gulime collection. Prices are
 shown before adding an item to your cart.
 </p>
 <Link
@@ -369,7 +369,7 @@ product.deal_price >
 product.price *
 (1 - product.premium_discount_percent / 100) && (
 <p className="mt-2 text-xs font-medium text-emerald-800">
-Your Premium price may be lower.
+Your Gulime member price may be lower.
 </p>
 )}
 <button

@@ -4,82 +4,264 @@ import InfoPage, { InfoSection } from "../Components/InfoPage";
 export default function TermsPage() {
 return (
 <InfoPage
-eyebrow="Terms"
-title="Terms of use"
-description="The basic terms for browsing and using the Gulime demonstration marketplace."
+eyebrow="Legal & Policies"
+title="Terms of Use"
+description="Please review these terms before using Gulime. They explain the conditions for accessing and interacting with our demonstration marketplace."
 >
-<InfoSection title="Important demo notice">
+<InfoSection title="1. Acceptance of These Terms">
 <p>
-This is original draft language for the current demo, not legal advice
-or a final customer agreement. Gulime is not accepting purchases.
-Before a public launch, the business details, applicable law, and
-consumer terms must be confirmed and reviewed by counsel.
+By accessing or using the Gulime website, you acknowledge
+that you have read and understand these Terms of Use. If
+you do not agree with these terms, please discontinue
+using the website.
+</p>
+<p>
+Gulime currently operates as a demonstration marketplace.
+These terms describe the conditions under which visitors
+may browse and interact with the features currently
+available on the website.
 </p>
 </InfoSection>
-<InfoSection title="Using the site and your account">
+
+<InfoSection title="2. Website Access and Account Responsibilities">
 <p>
-You may browse the catalog and use features made available on this
-site for lawful, personal evaluation. Keep your account credentials
-private and notify Gulime if you believe someone else has accessed
-your account. You are responsible for activity performed through
-your account, subject to rights that cannot be limited by law.
+You may browse the product catalog and use available
+website features for lawful, personal, and evaluation
+purposes.
+</p>
+<p>
+If you create an account, you are responsible for
+maintaining the confidentiality of your login credentials
+and for activity conducted through your account, subject
+to any rights or protections that cannot legally be
+limited.
+</p>
+<p>
+You agree to provide accurate information when creating
+or updating an account and to notify Gulime if you
+believe your account has been accessed without
+authorization.
+</p>
+<p>
+Gulime reserves the right to restrict, suspend, or
+terminate access to accounts when reasonably necessary
+to protect the website, its users, or its operation.
 </p>
 </InfoSection>
-<InfoSection title="Product information and transactions">
+
+<InfoSection title="3. Product Information and Marketplace Transactions">
 <p>
-Product names, descriptions, prices, inventory, ratings, and images
-may be sample or demonstration content and can change without notice.
-They are not a promise of availability or an offer to sell. Gulime
-currently has no active checkout, payment, order fulfillment,
-shipping, returns, or refunds.
+Product names, descriptions, images, prices, ratings,
+inventory levels, discounts, and other catalog details
+displayed on Gulime may contain sample, simulated, or
+demonstration information.
+</p>
+<p>
+Product information is provided for demonstration and
+evaluation purposes only. Listings do not represent
+confirmed inventory, guaranteed pricing, or an offer
+to sell actual merchandise.
+</p>
+<p>
+Gulime does not currently support active checkout,
+payment processing, order placement, order fulfillment,
+shipping, returns, exchanges, or refunds.
+</p>
+<p>
+No purchase agreement or retail transaction is created
+by browsing the catalog, adding items to a shopping
+cart, or interacting with other demonstration features.
 </p>
 </InfoSection>
-<InfoSection title="Gulime Premium">
+
+<InfoSection title="4. Gulime Premium Membership">
 <p>
-The current Premium flow is a demo feature. It may activate a
-30-day membership and display discounts on selected demonstration
-products. No fee is charged and no automatic renewal is set up.
-These benefits do not apply to a real purchase.
+Gulime Premium is currently a demonstration feature
+designed to illustrate a potential membership experience.
+</p>
+<p>
+Depending on the available demonstration functionality,
+activating Premium may display a 30-day membership
+period and promotional discounts on selected sample
+products.
+</p>
+<p>
+No membership fee is charged through the current demo,
+and no recurring billing, automatic renewal, or payment
+collection is configured.
+</p>
+<p>
+Demonstration membership benefits and discounts have
+no monetary value and do not apply to actual purchases.
+Any future paid membership program will be subject
+to separately published terms and pricing.
 </p>
 </InfoSection>
-<InfoSection title="Acceptable use">
+
+<InfoSection title="5. Acceptable Use">
 <p>
-Do not use the site to break the law, interfere with its operation,
-bypass access controls, access another person’s account or data,
-transmit malicious code, or submit content that violates another
-person’s rights. Gulime may restrict access when reasonably needed
-to protect the site and its users.
+You agree to use Gulime responsibly and in compliance
+with applicable laws. You must not:
+</p>
+<ul>
+<li>Use the website for unlawful, fraudulent, or deceptive purposes.</li>
+<li>Attempt to gain unauthorized access to accounts, databases, systems, or restricted areas.</li>
+<li>Interfere with website functionality, security, or availability.</li>
+<li>Bypass authentication, access controls, or other security measures.</li>
+<li>Upload, transmit, or distribute malicious software, harmful code, or unauthorized automated requests.</li>
+<li>Access, collect, or misuse another person's information without authorization.</li>
+<li>Submit content that infringes intellectual property, privacy, or other legal rights.</li>
+<li>Use the website in a manner that could damage Gulime or negatively affect other users.</li>
+</ul>
+<p>
+Gulime may investigate suspected misuse and restrict
+access when reasonably necessary to protect the
+website and its users.
 </p>
 </InfoSection>
-<InfoSection title="Content and third-party services">
+
+<InfoSection title="6. Intellectual Property and Website Content">
 <p>
-Gulime and its licensors retain rights in the site’s software,
-branding, design, and original content. Product names, trademarks,
-and materials belonging to others remain with their respective
-owners. The site relies on third-party services, including Supabase,
-which are subject to their own terms.
+Unless otherwise indicated, the Gulime website design,
+original graphics, branding, software, layout, and
+original written content are owned by or licensed to
+Gulime and are protected by applicable intellectual
+property laws.
+</p>
+<p>
+You may browse and use the website for its intended
+purposes, but you may not reproduce, redistribute,
+modify, or commercially exploit protected website
+content without appropriate authorization.
+</p>
+<p>
+Product names, logos, trademarks, images, and other
+materials belonging to third parties remain the
+property of their respective owners. Their appearance
+on Gulime does not imply ownership, sponsorship, or
+endorsement.
 </p>
 </InfoSection>
-<InfoSection title="Availability and disclaimers">
+
+<InfoSection title="7. Third-Party Services and Links">
 <p>
-The demo may change, be interrupted, or become unavailable. It is
-provided for evaluation and without a promise that every feature or
-item of information will be error-free. Any final warranty and
-liability terms must be reviewed for the laws that apply. Nothing in
-this draft is intended to waive a right that cannot legally be
-waived.
+Gulime relies on third-party services to support
+certain website functions, including Supabase for
+database and authentication services.
+</p>
+<p>
+These services are provided and maintained by
+independent third parties and may be subject to
+separate terms, privacy policies, and operating
+conditions.
+</p>
+<p>
+Gulime is not responsible for the independent
+policies, availability, or practices of third-party
+services. Your use of those services may be subject
+to their respective agreements.
 </p>
 </InfoSection>
-<InfoSection title="Changes and questions">
+
+<InfoSection title="8. Website Availability and Changes">
 <p>
-This draft may change as Gulime develops. The version posted on this
-page is the current demo text; it is not a substitute for a complete
-agreement. For questions, use the{" "}
-<Link className="font-semibold text-emerald-800 underline" href="/contact">
-Contact Us form
-</Link>
-. Messages are saved, but email notifications and replies are not
-configured.
+Gulime may update, modify, suspend, or discontinue
+website features or portions of the demonstration
+marketplace at any time as development continues.
+</p>
+<p>
+We do not guarantee uninterrupted access, continuous
+availability, or that all website information and
+demonstration features will always be accurate,
+complete, or error-free.
+</p>
+<p>
+Features, product listings, promotional displays,
+and account functionality may change without
+advance notice.
+</p>
+</InfoSection>
+
+<InfoSection title="9. Disclaimer of Warranties">
+<p>
+To the extent permitted by applicable law, Gulime
+is provided on an "as is" and "as available" basis
+for demonstration and evaluation purposes.
+</p>
+<p>
+No guarantee or warranty is made regarding the
+accuracy, reliability, availability, suitability,
+or uninterrupted operation of the website or its
+demonstration features.
+</p>
+<p>
+Nothing in these terms excludes or limits any
+warranty or consumer protection that cannot
+legally be excluded or limited under applicable law.
+</p>
+</InfoSection>
+
+<InfoSection title="10. Limitation of Liability">
+<p>
+To the maximum extent permitted by applicable law,
+Gulime and its operators will not be liable for
+indirect, incidental, special, consequential, or
+punitive damages arising from the use of, or
+inability to use, the demonstration website.
+</p>
+<p>
+This includes losses arising from website
+interruptions, demonstration product information,
+unauthorized access, or reliance on sample
+content, except where liability cannot legally
+be excluded or limited.
+</p>
+<p>
+Nothing in these terms limits liability or
+remedies that applicable law does not permit
+us to exclude or restrict.
+</p>
+</InfoSection>
+
+<InfoSection title="11. Changes to These Terms">
+<p>
+These Terms of Use may be revised as Gulime
+develops, introduces new features, or changes
+how the website operates.
+</p>
+<p>
+Updated terms will be published on this page.
+Continued use of the website after changes
+take effect may be subject to the revised
+terms, to the extent permitted by applicable law.
+</p>
+</InfoSection>
+
+<InfoSection title="12. Governing Law">
+<p>
+These terms are intended to be interpreted
+in accordance with applicable laws of the
+jurisdiction in which Gulime operates,
+subject to any mandatory consumer protection
+laws that apply.
+</p>
+</InfoSection>
+
+<InfoSection title="13. Questions and Contact Information">
+<p>
+If you have questions about these Terms of Use
+or the operation of Gulime, please visit our{" "}
+<Link
+className="font-semibold text-emerald-800 underline"
+href="/contact"
+>
+Contact Us page
+</Link>.
+</p>
+<p>
+Contact form submissions are stored for review,
+but automated email notifications and a formal
+response workflow are not currently configured.
 </p>
 </InfoSection>
 </InfoPage>

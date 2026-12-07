@@ -292,14 +292,14 @@ Find a little more of what you love.
 </h1>
 <p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
 Thoughtful everyday finds, easy to browse and all in one place.
-Start with our demo collection while the shelves get stocked.
+Start with our Gulime Collection while the shelves get stocked.
 </p>
 <div className="mt-8 flex flex-wrap gap-3">
 <a
 href="#products"
 className="inline-flex items-center gap-2 rounded-lg bg-[#20c979] px-5 py-3 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
 >
-Shop the collection
+Shop the Gulime Collection
 <ArrowRight aria-hidden="true" className="size-4" />
 </a>
 <Link
@@ -355,7 +355,7 @@ Keep your favorites close.
 Browse departments
 </p>
 <h2 className="mt-2 text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
-What are you shopping for?
+What type of product or item are you looking to purchase?
 </h2>
 </div>
 {search && (
@@ -416,7 +416,7 @@ className="size-4 text-emerald-800"
 Filter vehicles
 </h3>
 <p className="mt-1 text-sm text-slate-600">
-Narrow listings by their specifications and price.
+Filter listings based on their specifications and price range.
 </p>
 </div>
 <button
@@ -463,7 +463,7 @@ className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-sl
 </label>
 ))}
 <label className="grid gap-1.5 text-sm font-medium text-slate-700">
-Maximum price
+Max price
 <div className="relative">
 <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-500">
 $
@@ -506,7 +506,7 @@ filteredProducts.length === 1 ? "item" : "items"
 </p>
 </div>
 <span className="hidden rounded-full bg-white px-3 py-1.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200 sm:inline-flex">
-Demo catalog
+Gulime Collection 
 </span>
 </div>
 
@@ -669,14 +669,14 @@ className="mx-auto size-9 text-slate-400"
 ? activeCategory === "vehicles"
 ? "No vehicles match those filters."
  : "No items match that search."
-: "We’re stocking the shelves."}
+: "We're stocking the shelves."}
 </h3>
 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
 {products.length
 ? activeCategory === "vehicles"
 ? "Adjust the vehicle filters or clear them to see more listings."
  : "Try another search or browse all departments."
-: "The demo collection will appear here once it has been added to the catalog."}
+: "The Gulime Collection will appear here once it has been added to the catalog."}
 </p>
 {(activeCategory || search) && (
 <button

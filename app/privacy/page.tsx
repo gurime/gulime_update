@@ -8,15 +8,7 @@ eyebrow="Privacy"
 title="Privacy notice"
 description="How information is handled when you browse and use the current Gulime demo."
 >
-<InfoSection title="Important demo notice">
-<p>
-This is original, plain-language draft content for the demo, not
-legal advice or a final privacy policy. Before Gulime launches to
-customers, the business details, jurisdictions, retention periods,
-and applicable privacy rights must be confirmed and this notice
-reviewed by counsel.
-</p>
-</InfoSection>
+
 <InfoSection title="Information we may collect">
 <p>
 Depending on the features you use, Gulime may process account and

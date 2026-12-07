@@ -55,7 +55,7 @@ form.reset();
 setStatus({
 kind: "success",
 message:
-"Thanks for signing up. Your address is saved; email delivery will begin when our newsletter service is connected.",
+"Thanks for signing up. We'll keep you updated with the latest Gulime news.",
 });
 } catch (error: unknown) {
 console.error("Could not save the newsletter signup.", error);

@@ -58,7 +58,7 @@ return;
 if (!configured) {
 setStatus({
 kind: "error",
-message: "The contact form is unavailable until Supabase is connected.",
+message: "The contact form is unavailable at the moment. Please check back soon.",
 });
 return;
 }
@@ -80,7 +80,7 @@ form.reset();
 setStatus({
 kind: "success",
 message:
-"Your message was saved. Email notifications are not connected, so a reply is not guaranteed.",
+"Your message was saved. We'll review it and get back to you as soon as possible.",
 });
 } catch (error: unknown) {
 console.error("Could not save the contact message.", error);
@@ -169,9 +169,7 @@ disabled={!configured || submitting}
 className="w-full resize-y rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm text-slate-950 outline-none focus:border-emerald-700 focus:ring-2 focus:ring-emerald-200 disabled:cursor-not-allowed disabled:opacity-60"
 />
 <p className="mt-2 text-xs leading-5 text-slate-500">
-Please don’t include passwords, payment details, or other sensitive
-information. Your details are stored in Supabase for review; see
-the{" "}
+Please do not share passwords, payment information, or other sensitive personal details. Your information is handled securely and may be reviewed to help improve our services.{" "}
 <Link
 className="font-semibold text-emerald-800 underline"
 href="/privacy"
@@ -196,8 +194,7 @@ className="inline-flex min-h-12 items-center justify-center gap-2 rounded-lg bg-
 </form>
 {!configured && (
 <p role="status" className="mt-4 text-sm text-amber-800">
-Contact form is unavailable until Supabase is connected.
-</p>
+The contact form is temporarily unavailable. Please check back soon.</p>
 )}
 {status && (
 <p

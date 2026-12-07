@@ -112,7 +112,7 @@ role="search"
 className="flex h-11 w-full overflow-hidden rounded-lg bg-white focus-within:ring-2 focus-within:ring-emerald-300"
 >
 <label htmlFor="store-search" className="sr-only">
-Search Gulime products
+Search Gulime 
 </label>
 <input
 id="store-search"
@@ -160,7 +160,7 @@ className="flex items-center gap-2 px-4 py-4 text-sm text-slate-600"
 aria-hidden="true"
 className="size-4 animate-spin text-emerald-700"
 />
-Searching products…
+Searching Gulime...
 </p>
 ) : searchError ? (
 <p role="alert" className="px-4 py-4 text-sm text-rose-800">
@@ -214,11 +214,11 @@ getPremiumPrice(product.price, product.premium_discount_percent),
 ) : configured ? (
 <p role="status" className="px-4 py-4 text-sm text-slate-600">
 No matching products yet. Try another search or check that the
-demo catalog has been added to Supabase.
+ Gulime Collection has been added to Supabase.
 </p>
 ) : (
 <p role="status" className="px-4 py-4 text-sm text-slate-600">
-Product search is unavailable until the catalog is connected.
+Product search is unavailable until the Gulime Collection is connected.
 </p>
 )}
 </div>

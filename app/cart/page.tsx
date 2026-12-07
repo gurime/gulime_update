@@ -133,57 +133,57 @@ return product.inventory_count;
 
 return (
 [...product.product_images]
- .filter((image) => image.exterior_color === line.exterior_color)
- .sort((first, second) => first.sort_order - second.sort_order)
- .find((image) => image.inventory_count !== null)?.inventory_count ??
- product.inventory_count
+.filter((image) => image.exterior_color === line.exterior_color)
+.sort((first, second) => first.sort_order - second.sort_order)
+.find((image) => image.inventory_count !== null)?.inventory_count ??
+product.inventory_count
 );
 }
 
 async function loadCartLines(userId: string): Promise<CartLine[]> {
-  const supabase = createClient();
-  const { data, error } = await supabase
-    .from("cart_items")
-    .select(
-      "product_id, exterior_color, vehicle_configuration, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(image_url, exterior_color, sort_order, inventory_count))",
-    )
-    .eq("user_id", userId)
-    .order("created_at", { ascending: false });
+const supabase = createClient();
+const { data, error } = await supabase
+.from("cart_items")
+.select(
+"product_id, exterior_color, vehicle_configuration, quantity, saved_for_later, products(id, category_id, name, slug, description, price, inventory_count, image_url, premium_discount_percent, product_images(image_url, exterior_color, sort_order, inventory_count))",
+)
+.eq("user_id", userId)
+.order("created_at", { ascending: false });
 
-  if (error) throw error;
+if (error) throw error;
 
-  const lines = (data ?? []) as unknown as CartLine[];
-  const dealPrices = await getActiveDealPrices(
-    lines.map((line) => line.product_id),
-  );
-  const addDealPrice = (product: CartProduct) => {
-    const deal = dealPrices.get(product.id);
-    return {
-      ...product,
-      product_images:
-        product.product_images?.map((image) => ({
-          ...image,
-          image_url:
-            image.image_url.startsWith("http://") ||
-            image.image_url.startsWith("https://")
-              ? image.image_url
-              : supabase.storage
-                  .from("images")
-                  .getPublicUrl(image.image_url).data.publicUrl,
-        })) ?? null,
-      deal_price: deal?.deal_price ?? null,
-      deal_discount_percent: deal?.discount_percent ?? 0,
-    };
-  };
+const lines = (data ?? []) as unknown as CartLine[];
+const dealPrices = await getActiveDealPrices(
+lines.map((line) => line.product_id),
+);
+const addDealPrice = (product: CartProduct) => {
+const deal = dealPrices.get(product.id);
+return {
+...product,
+product_images:
+product.product_images?.map((image) => ({
+...image,
+image_url:
+image.image_url.startsWith("http://") ||
+image.image_url.startsWith("https://")
+? image.image_url
+: supabase.storage
+.from("images")
+.getPublicUrl(image.image_url).data.publicUrl,
+})) ?? null,
+deal_price: deal?.deal_price ?? null,
+deal_discount_percent: deal?.discount_percent ?? 0,
+};
+};
 
-  return lines.map((line) => ({
-    ...line,
-    products: Array.isArray(line.products)
-      ? line.products.map(addDealPrice)
-      : line.products
-        ? addDealPrice(line.products)
-        : null,
-  }));
+return lines.map((line) => ({
+...line,
+products: Array.isArray(line.products)
+? line.products.map(addDealPrice)
+: line.products
+? addDealPrice(line.products)
+: null,
+}));
 }
 
 function formatPrice(price: number) {
@@ -823,7 +823,11 @@ className="size-4 animate-spin text-emerald-700"
 </ul>
 ) : (
 <div className="px-5 py-8 text-sm text-slate-600 sm:px-6">
-Your cart is empty. Your saved items are still below.
+Your cart is empty. save items for later or{" "}
+
+<Link href="/#products" className="font-semibold text-emerald-800 underline">
+Explore our products
+</Link>
 </div>
 )}
 </section>
@@ -833,9 +837,9 @@ id="saved-for-later"
 className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
 >
 <div className="border-b border-slate-200 px-5 py-4 sm:px-6">
-<h2 className="text-lg font-semibold text-slate-950">
+<h2 className="text-lg font-semibold text-black">
 Saved for later
-<span className="ml-2 text-sm font-medium text-slate-500">
+<span className="ml-2 text-sm font-medium text-black">
 ({savedLines.length})
 </span>
 </h2>
@@ -893,7 +897,7 @@ Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 <p key={option}>{option}</p>
 ))}
 <p className="font-medium text-slate-700">
-Demo monthly estimate:{" "}
+monthly estimate:{" "}
 {formatPrice(getTeslaBuildMonthlyEstimate(buildConfiguration))}/mo
 </p>
 </div>
@@ -960,13 +964,18 @@ Remove
 })}
 </ul>
 ) : (
-<p className="px-5 py-8 text-sm text-slate-600 sm:px-6">
-Items you save will be kept here for next time.
-</p>
+<div className="px-5 py-8 text-sm text-slate-600 sm:px-6">
+Haven't saved anything yet? Explore our products and save your favorites to easily find them later.{" "}
+
+<Link href="/#products" className="font-semibold text-emerald-800 underline">
+Discover products
+</Link>
+</div>
 )}
 </section>
 </div>
 
+{/* checkout section */}
 <aside className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:sticky lg:top-36">
 <h2 className="text-lg font-semibold text-slate-950">
 Order summary
@@ -1013,8 +1022,12 @@ Keep shopping
 </Link>
 </aside>
 </div>
+
 ) : null}
 </div>
+{/* checkout section */}
+
+{/* related products section */}
 {!pageError &&
 !loading &&
 !requiresSignIn &&
@@ -1038,7 +1051,7 @@ relatedProductsState.categoryName
 </h2>
 {relatedProductsLoading ? (
 <p role="status" className="mt-3 text-sm text-slate-600">
-Loading related products…
+Finding products related to your selection…
 </p>
 ) : relatedProductsState.status === "error" ? (
 <p role="status" className="mt-3 text-sm text-slate-600">
@@ -1160,6 +1173,7 @@ className="size-4 animate-spin"
 )}
 </section>
 )}
+{/* related products section */}
 </div>
 );
 }

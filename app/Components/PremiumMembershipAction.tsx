@@ -12,8 +12,7 @@ if (isPremiumLoading) {
 return (
 <p role="status" className="mt-8 flex items-center gap-2 text-sm text-white/75">
 <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
-Checking your membership…
-</p>
+Your Gulime membership status is being verified. Please wait while we check your account.</p>
 );
 }
 
@@ -34,7 +33,7 @@ Active
 </span>
 </div>
 <p className="mt-3 text-sm text-white/75">
-Your demo membership is active. Enjoy Premium pricing on eligible products.
+Your Gulime membership is active. Enjoy Gulime Premium pricing on eligible products.
 </p>
 <div className="mt-5 flex flex-wrap gap-3">
 <Link
@@ -48,7 +47,7 @@ Manage membership
 href="/#products"
 className="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
 >
-Shop Premium products
+Shop Gulime Premium products
 </Link>
 </div>
 </div>
@@ -58,7 +57,7 @@ Shop Premium products
 return (
 <div className="mt-8">
 <p className="max-w-xl text-sm leading-6 text-white/75">
-Get 30 days of demo Premium pricing on selected products. No payment
+Get 30 days of Gulime Premium pricing on selected products. No payment
 details or recurring billing.
 </p>
 <div className="mt-5 flex flex-wrap gap-3">
@@ -73,7 +72,7 @@ Join Gulime Premium
 href="/#products"
 className="inline-flex min-h-11 items-center rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
 >
-Browse the offers
+Browse the Gulime Premium offers
 </Link>
 </div>
 <p className="mt-4 text-sm text-white/75">

@@ -364,8 +364,8 @@ sections: [
 id: "all-departments",
 label: "Shop by department",
 links: departments.map((department) => ({
-  label: department.name,
-  href: `/?category=${encodeURIComponent(department.slug)}#products`,
+label: department.name,
+href: `/?category=${encodeURIComponent(department.slug)}#products`,
 })),
 },
 ],
@@ -482,18 +482,18 @@ className="flex size-11 shrink-0 items-center justify-center rounded-full bg-eme
 </span>
 <div className="min-w-0">
 <p className="truncate text-sm font-semibold text-slate-950">
-  Hello, {userDisplayName}
-  {isPremium && (
-    <span className="ml-2 inline-flex items-center rounded-md bg-[#073b32] px-2 py-1 align-middle">
-    <Image
-      src="/images/GPremium.png"
-      alt="Gulime Premium"
-      width={72}
-      height={18}
-      className="h-3 w-auto"
-    />
-    </span>
-  )}
+Hello, {userDisplayName}
+{isPremium && (
+<span className="ml-2 inline-flex items-center rounded-md bg-[#073b32] px-2 py-1 align-middle">
+<Image
+src="/images/GPremium.png"
+alt="Gulime Premium"
+width={72}
+height={18}
+className="h-3 w-auto"
+/>
+</span>
+)}
 </p>
 </div>
 </div>
