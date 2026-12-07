@@ -49,7 +49,7 @@ Gulime Premium members get special pricing on selected products.
 <Tag aria-hidden="true" className="size-5" />
 </span>
 <div>
-<h2 className="font-semibold">Current member offers</h2>
+<h2 className="font-semibold">Current Gulime Premium offers</h2>
 <p className="text-sm text-slate-600">Special pricing on selected products</p>
 </div>
 </div>
@@ -67,7 +67,7 @@ className="flex items-center justify-between gap-4 py-4"
 ))}
 </ul>
 <p className="mt-2 text-xs leading-5 text-slate-500">
-The Tesla Model 3 Long Range (Demo) is a demo product with placeholder price and availability information.
+The Tesla Model 3 Long Range.
 </p>
 </div>
 </div>
@@ -91,7 +91,7 @@ className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p
 ))}
 </div>
 <p className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
-This demo membership is free for 30 days. Activate it from your account;
+The membership is free for 30 days. Activate it from your account;
 there is no payment, renewal, or checkout.
 </p>
 </section>

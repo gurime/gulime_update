@@ -14,7 +14,7 @@ fallback={
 role="status"
 className="mx-auto flex min-h-96 max-w-7xl items-center justify-center rounded-3xl border border-slate-200 bg-white"
 >
-<span className="text-sm text-slate-600">Loading deals…</span>
+<span className="text-sm text-slate-600">Loading Gulime Deals…</span>
 </div>
 </div>
 }
