@@ -8,7 +8,7 @@ eyebrow="Orders and returns"
 title="Track an order"
 description="Order tracking will be available when Gulime checkout and fulfillment are connected."
 >
-<InfoSection title="No demo orders are being shipped">
+<InfoSection title="Orders are not being shipped yet">
 <p>
 You can browse products and add them to your cart, but checkout is not
 configured and no purchases or shipments are created. There is

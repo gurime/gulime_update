@@ -5,12 +5,12 @@ const questions = [
 {
 question: "Can I place an order?",
 answer:
-"Not yet. Gulime is currently a shopping demo. You can browse products and use the cart, but checkout and payment are not configured. Product prices and availability shown here are for demonstration and cannot be purchased.",
+"Not yet. You can browse products and use the cart, but checkout and payment are not available. Product prices and availability may change.",
 },
 {
 question: "How do shipping, tracking, returns, and refunds work?",
 answer:
-"These services are not active because the demo does not accept purchases. See the Shipping and Delivery, Track an Order, and Returns pages for their current status.",
+"These services are not active because checkout is not available. See the Shipping and Delivery, Track an Order, and Returns pages for their current status.",
 links: [
 { href: "/help/shipping", label: "shipping" },
 { href: "/help/orders", label: "order tracking" },
@@ -26,13 +26,13 @@ links: [{ href: "/contact", label: "Open the contact form" }],
 {
 question: "What happens to information I submit?",
 answer:
-"Account, cart, saved-item, newsletter, and contact form data may be stored in the project's Supabase database. Review the Privacy page for the demo's data-use overview and limitations.",
+"Account, cart, saved-item, newsletter, and contact form data may be stored in the project's Supabase database. Review the Privacy page for details about data use.",
 links: [{ href: "/privacy", label: "Read the Privacy page" }],
 },
 {
 question: "How does Gulime Premium work?",
 answer:
-"The demo can activate a 30-day membership from your account and show discounts on selected products. It is currently free, does not collect payment, and does not renew automatically.",
+"You can activate a complimentary 30-day membership from your account to access discounts on selected products. It does not collect payment or renew automatically.",
 links: [{ href: "/premium", label: "Explore Gulime Premium" }],
 },
 {
@@ -49,7 +49,7 @@ links: [{ href: "/sell", label: "Learn about selling" }],
 {
 question: "How do I close my account or change my information?",
 answer:
-"You can update profile details from the Account page. Self-service account deletion is not currently available; use the Contact Us form for a request, noting that replies are not guaranteed while the demo support workflow is being set up.",
+"You can update profile details from the Account page. Self-service account deletion is not currently available; use the Contact Us form for a request. Replies are not guaranteed.",
 links: [{ href: "/account", label: "Go to Account" }],
 },
 ];

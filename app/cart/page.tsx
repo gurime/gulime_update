@@ -638,7 +638,7 @@ className="mx-auto size-10 text-emerald-700"
 Your cart is waiting for something good.
 </h2>
 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
-Browse the demo collection and add something you love. You can
+Browse the Gulime collection and add something you love. You can
 move items to “Saved for later” whenever you like.
 </p>
 <Link
@@ -714,7 +714,7 @@ Exterior: {getTeslaExteriorColorName(line.exterior_color)}
 <p key={option}>{option}</p>
 ))}
 <p className="font-medium text-slate-700">
-Demo monthly estimate:{" "}
+Estimated monthly payment:{" "}
 {formatPrice(getTeslaBuildMonthlyEstimate(buildConfiguration))}/mo
 </p>
 </div>
@@ -965,7 +965,7 @@ Remove
 </ul>
 ) : (
 <div className="px-5 py-8 text-sm text-slate-600 sm:px-6">
-Haven't saved anything yet? Explore our products and save your favorites to easily find them later.{" "}
+Haven&apos;t saved anything yet? Explore our products and save your favorites to easily find them later.{" "}
 
 <Link href="/#products" className="font-semibold text-emerald-800 underline">
 Discover products

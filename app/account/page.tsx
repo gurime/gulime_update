@@ -17,7 +17,7 @@ UserRound,
 } from "lucide-react";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
 
-type DemoSubscription = {
+type PremiumSubscription = {
 status: string;
 current_period_end: string;
 };
@@ -61,11 +61,11 @@ typeof error.message === "string"
 : "Unknown Supabase error.";
 
 if (code === "PGRST202" || message.includes("start_demo_premium")) {
-return "The demo signup function is missing from Supabase. Run migration 20261203000004_demo_premium_signup.sql; if it is already applied, reload the Supabase API schema cache.";
+return "The Premium signup service is missing from Supabase. Apply the pending account migrations, then reload the Supabase API schema cache.";
 }
 
 if (code === "42P01") {
-return "The subscriptions table is missing from Supabase. Run migration 20261203000002_subscriptions.sql before the demo signup migration.";
+return "The subscriptions table is missing from Supabase. Apply the pending account migrations, then reload the Supabase API schema cache.";
 }
 
 return `Could not activate Premium: ${message}`;
@@ -74,7 +74,7 @@ return `Could not activate Premium: ${message}`;
 export default function AccountPage() {
 const configured = hasSupabaseConfig();
 const [user, setUser] = useState<User | null>(null);
-const [subscription, setSubscription] = useState<DemoSubscription | null>(null);
+const [subscription, setSubscription] = useState<PremiumSubscription | null>(null);
 const [loading, setLoading] = useState(configured);
 const [joining, setJoining] = useState(false);
 const [error, setError] = useState<string | null>(null);
@@ -115,7 +115,7 @@ const { data, error: queryError } = await supabase
 if (queryError) throw queryError;
 if (!isMounted || request !== subscriptionRequest) return null;
 
-const currentSubscription = data as DemoSubscription | null;
+const currentSubscription = data as PremiumSubscription | null;
 setSubscription(currentSubscription);
 return currentSubscription;
 };
@@ -338,16 +338,16 @@ const { data, error: subscriptionError } = await supabase
 .maybeSingle();
 
 if (subscriptionError) throw subscriptionError;
-const currentSubscription = data as DemoSubscription | null;
+const currentSubscription = data as PremiumSubscription | null;
 if (!currentSubscription) {
-throw new Error("The demo subscription could not be confirmed.");
+throw new Error("The Premium membership could not be confirmed.");
 }
 
 setSubscription(currentSubscription);
-setNotice("Your Gulime Premium demo membership is active for 30 days.");
+setNotice("Your Gulime Premium membership is active for 30 days.");
 window.dispatchEvent(new Event("premium-updated"));
 } catch (joinError: unknown) {
-console.error("Could not start the demo Premium subscription.", joinError);
+console.error("Could not start the Premium membership.", joinError);
 setError(getActivationErrorMessage(joinError));
 } finally {
 setJoining(false);
@@ -622,7 +622,7 @@ Browse products
 <h2 className="text-lg font-semibold text-slate-950">Orders</h2>
 <p className="mt-1 text-sm leading-6 text-slate-600">
 Order history will appear here when checkout and order processing
-are available. No orders can be placed in this demo yet.
+are available. Orders cannot be placed yet.
 </p>
 </div>
 </div>
@@ -648,14 +648,14 @@ Active
 </span>
 </div>
 <p className="mt-2 text-sm text-emerald-950">
-Demo membership through {formatPeriodEnd(subscription.current_period_end)}
+Membership through {formatPeriodEnd(subscription.current_period_end)}
 </p>
 </div>
 ) : (
 <div className="mt-4">
 <p className="text-sm leading-6 text-slate-600">
-Start a 30-day demo membership for member pricing on selected
-products. No payment details are collected.
+Start a complimentary 30-day membership for member pricing on
+selected products. No payment details are collected.
 </p>
 <button
 type="button"
@@ -668,7 +668,7 @@ className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-l
 ) : (
 <BadgePercent aria-hidden="true" className="size-4" />
 )}
-{joining ? "Activating…" : "Start my 30-day demo"}
+{joining ? "Activating…" : "Start my 30-day membership"}
 </button>
 </div>
 )}
@@ -676,11 +676,11 @@ className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-l
 </div>
 
 <aside className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-<h2 className="font-semibold text-slate-950">About the demo</h2>
+<h2 className="font-semibold text-slate-950">About Gulime Premium</h2>
 <p className="mt-2 text-sm leading-6 text-slate-600">
 Premium membership lasts 30 days and unlocks discounts on selected
-demo products. This mock signup does not charge you or start a
-renewing plan.
+products. This complimentary membership does not collect payment or
+renew automatically.
 </p>
 <Link
 href="/premium"

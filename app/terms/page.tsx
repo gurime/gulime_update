@@ -6,7 +6,7 @@ return (
 <InfoPage
 eyebrow="Legal & Policies"
 title="Terms of Use"
-description="Please review these terms before using Gulime. They explain the conditions for accessing and interacting with our demonstration marketplace."
+description="Please review these terms before using Gulime. They explain the conditions for accessing and interacting with our marketplace."
 >
 <InfoSection title="1. Acceptance of These Terms">
 <p>
@@ -16,7 +16,7 @@ you do not agree with these terms, please discontinue
 using the website.
 </p>
 <p>
-Gulime currently operates as a demonstration marketplace.
+Gulime provides a product catalog and account features.
 These terms describe the conditions under which visitors
 may browse and interact with the features currently
 available on the website.
@@ -53,14 +53,12 @@ to protect the website, its users, or its operation.
 <p>
 Product names, descriptions, images, prices, ratings,
 inventory levels, discounts, and other catalog details
-displayed on Gulime may contain sample, simulated, or
-demonstration information.
+may change and are subject to availability.
 </p>
 <p>
-Product information is provided for demonstration and
-evaluation purposes only. Listings do not represent
-confirmed inventory, guaranteed pricing, or an offer
-to sell actual merchandise.
+Product information does not guarantee inventory or
+pricing. Any final price and availability must be
+confirmed before an order is submitted.
 </p>
 <p>
 Gulime does not currently support active checkout,
@@ -70,31 +68,23 @@ shipping, returns, exchanges, or refunds.
 <p>
 No purchase agreement or retail transaction is created
 by browsing the catalog, adding items to a shopping
-cart, or interacting with other demonstration features.
+cart, or interacting with website features.
 </p>
 </InfoSection>
 
 <InfoSection title="4. Gulime Premium Membership">
 <p>
-Gulime Premium is currently a demonstration feature
-designed to illustrate a potential membership experience.
+Gulime Premium provides a complimentary 30-day
+membership period with discounts on selected products.
 </p>
 <p>
-Depending on the available demonstration functionality,
-activating Premium may display a 30-day membership
-period and promotional discounts on selected sample
-products.
+Membership activation does not collect payment or
+automatically renew.
 </p>
 <p>
-No membership fee is charged through the current demo,
-and no recurring billing, automatic renewal, or payment
-collection is configured.
-</p>
-<p>
-Demonstration membership benefits and discounts have
-no monetary value and do not apply to actual purchases.
-Any future paid membership program will be subject
-to separately published terms and pricing.
+Checkout and payment are not currently available.
+Any future paid membership terms and pricing will be
+published separately.
 </p>
 </InfoSection>
 
@@ -109,7 +99,7 @@ with applicable laws. You must not:
 <li>Interfere with website functionality, security, or availability.</li>
 <li>Bypass authentication, access controls, or other security measures.</li>
 <li>Upload, transmit, or distribute malicious software, harmful code, or unauthorized automated requests.</li>
-<li>Access, collect, or misuse another person's information without authorization.</li>
+<li>Access, collect, or misuse another person&apos;s information without authorization.</li>
 <li>Submit content that infringes intellectual property, privacy, or other legal rights.</li>
 <li>Use the website in a manner that could damage Gulime or negatively affect other users.</li>
 </ul>
@@ -166,13 +156,13 @@ to their respective agreements.
 <InfoSection title="8. Website Availability and Changes">
 <p>
 Gulime may update, modify, suspend, or discontinue
-website features or portions of the demonstration
-marketplace at any time as development continues.
+website features or portions of the marketplace
+as it evolves.
 </p>
 <p>
 We do not guarantee uninterrupted access, continuous
 availability, or that all website information and
-demonstration features will always be accurate,
+features will always be accurate,
 complete, or error-free.
 </p>
 <p>
@@ -185,14 +175,13 @@ advance notice.
 <InfoSection title="9. Disclaimer of Warranties">
 <p>
 To the extent permitted by applicable law, Gulime
-is provided on an "as is" and "as available" basis
-for demonstration and evaluation purposes.
+is provided on an &quot;as is&quot; and &quot;as available&quot; basis.
 </p>
 <p>
 No guarantee or warranty is made regarding the
 accuracy, reliability, availability, suitability,
 or uninterrupted operation of the website or its
-demonstration features.
+features.
 </p>
 <p>
 Nothing in these terms excludes or limits any
@@ -207,13 +196,12 @@ To the maximum extent permitted by applicable law,
 Gulime and its operators will not be liable for
 indirect, incidental, special, consequential, or
 punitive damages arising from the use of, or
-inability to use, the demonstration website.
+inability to use, the website.
 </p>
 <p>
 This includes losses arising from website
-interruptions, demonstration product information,
-unauthorized access, or reliance on sample
-content, except where liability cannot legally
+interruptions, product information, unauthorized
+access, or reliance on catalog content, except where liability cannot legally
 be excluded or limited.
 </p>
 <p>

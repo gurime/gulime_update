@@ -78,8 +78,8 @@ The Tesla Model 3 Long Range.
 {[
 "Special pricing on products marked with the Gulime Premium badge.",
 "Premium savings are shown in your cart when your membership is active.",
-"A 2-business-day delivery estimate on eligible non-vehicle products (demo only).",
-"More eligible products can be added as the demo catalog grows.",
+"Delivery information will be available for eligible products when shipping is configured.",
+"More eligible products can be added as the catalog grows.",
 ].map((benefit) => (
 <div
 key={benefit}

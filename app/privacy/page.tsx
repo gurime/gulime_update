@@ -6,7 +6,7 @@ return (
 <InfoPage
 eyebrow="Privacy"
 title="Privacy notice"
-description="How information is handled when you browse and use the current Gulime demo."
+description="How information is handled when you browse and use Gulime."
 >
 
 <InfoSection title="Information we may collect">
@@ -20,8 +20,8 @@ time. The catalog also contains product information.
 <p>
 Do not include passwords, payment card details, government
 identifiers, health information, or other sensitive data in a
-message. Checkout and payment processing are not configured, and you
-should not provide payment information to this demo.
+message. Checkout and payment processing are not available, so do not
+submit payment information through this site.
 </p>
 </InfoSection>
 <InfoSection title="How we use information">
@@ -42,8 +42,8 @@ project administrators. Supabase processes information to provide
 those services under its own terms and privacy documentation.
 </p>
 <p>
-This demo does not accept purchases, use a checkout or payment
-processor, or send newsletter email. We do not sell contact form
+Gulime does not currently support purchases, checkout, or payment
+processing, and newsletter email is not enabled. We do not sell contact form
 submissions.
 </p>
 </InfoSection>
@@ -56,8 +56,8 @@ information can be edited in the{" "}
 <Link className="font-semibold text-emerald-800 underline" href="/account">
 Account page
 </Link>
-. The demo does not yet provide self-service account deletion or
-automated access/deletion request handling.
+. Self-service account deletion and automated
+access/deletion request handling are not currently available.
 </p>
 <p>
 You may use the{" "}

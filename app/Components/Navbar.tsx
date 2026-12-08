@@ -15,6 +15,7 @@ Menu,
 Package,
 ShoppingBag,
 ShoppingCart,
+Sparkles,
 UserRound,
 X,
 } from "lucide-react";
@@ -678,6 +679,18 @@ className="absolute left-5 top-0 flex size-4 items-center justify-center rounded
 </div>
 
 <div className="hidden flex-wrap items-center gap-1 border-t border-white/15 py-1 md:flex">
+<Link
+href="/#products"
+className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
+>
+Shop All
+</Link>
+<Link
+href="/?collection=new-arrivals#products"
+className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-semibold text-white/90 transition hover:bg-white/10 hover:text-white"
+>
+New Arrivals
+</Link>
 {categoryMenus.map((item) => (
 <CategoryMenu
 key={item.id}
@@ -692,6 +705,13 @@ setActiveMenu((current) => (current === item.id ? null : item.id));
 onNavigate={closeMenus}
 />
 ))}
+<Link
+href="/premium"
+className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#20c979] px-3 py-2 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
+>
+<BadgePercent aria-hidden="true" className="size-4" />
+Gulime Premium
+</Link>
 </div>
 
 {mobileMenuOpen && (
@@ -739,6 +759,22 @@ className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibo
 >
 <BadgePercent aria-hidden="true" className="size-4 text-emerald-300" />
 Explore Gulime Premium
+</Link>
+<Link
+href="/#products"
+onClick={closeMenus}
+className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/10"
+>
+<ShoppingBag aria-hidden="true" className="size-4 text-emerald-300" />
+Shop All
+</Link>
+<Link
+href="/?collection=new-arrivals#products"
+onClick={closeMenus}
+className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/10"
+>
+<Sparkles aria-hidden="true" className="size-4 text-emerald-300" />
+New Arrivals
 </Link>
 <div className="mb-2 flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-white/80">
 <MapPin aria-hidden="true" className="size-5 text-emerald-300" />

@@ -9,7 +9,7 @@ const helpTopics = [
 href: "/help/orders",
 title: "Orders & Tracking",
 description:
-"Learn about order placement, order status, and tracking information. Checkout and order fulfillment are not yet available in this demo.",
+"Learn about order placement, order status, and tracking information. Checkout and order fulfillment are not available yet.",
 },
 {
 href: "/help/returns",
@@ -41,7 +41,7 @@ description="Welcome to the Gulime Help Center. Find helpful information, explor
 <InfoSection title="Browse Help Topics">
 <p>
 Choose a topic below to find information about
-Gulime's website features, account functionality,
+Gulime&apos;s website features, account functionality,
 and marketplace services. Our help resources are
 designed to make navigating Gulime easier.
 </p>
@@ -54,8 +54,7 @@ designed to make navigating Gulime easier.
 
 <InfoSection title="About the Gulime Marketplace">
 <p>
-Gulime is currently operating as a demonstration
-marketplace. Some features, including checkout,
+Gulime is a product marketplace. Some features, including checkout,
 order processing, shipping, and refunds, are
 not yet active.
 </p>
@@ -68,7 +67,7 @@ development.
 
 <InfoSection title="Still Need Assistance?">
 <p>
-Can't find the information you're looking for?
+Can&apos;t find the information you&apos;re looking for?
 Visit our{" "}
 <Link
 className="font-semibold text-emerald-800 underline"

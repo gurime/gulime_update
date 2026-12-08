@@ -11,7 +11,7 @@ fallback={
 <div className="flex flex-col items-center gap-3">
 <LoaderCircle className="h-8 w-8 animate-spin text-slate-600" />
 <p className="text-sm font-medium text-slate-600">
-Loading your experience…
+Loading your Gulime experience…
 </p>
 </div>
 </div>

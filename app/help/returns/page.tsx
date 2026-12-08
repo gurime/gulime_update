@@ -8,9 +8,9 @@ eyebrow="Orders and returns"
 title="Returns and refunds"
 description="Gulime has not started processing purchases, returns, or refunds."
 >
-<InfoSection title="Returns are not available in this demo">
+<InfoSection title="Returns are not available yet">
 <p>
-Checkout is not active, so the demo cannot create an order or accept a
+Checkout is not available, so Gulime cannot create an order or accept a
 return. No return window, refund timeline, or shipping label is being
 offered yet.
 </p>

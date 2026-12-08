@@ -69,6 +69,7 @@ image_url: string;
 alt_text: string | null;
 sort_order: number;
 exterior_color: string | null;
+interior_color: TeslaInteriorId | null;
 inventory_count: number | null;
 };
 
@@ -133,6 +134,10 @@ product.name.toLocaleLowerCase().includes("tesla model 3"));
 const selectedTeslaColor =
 TESLA_EXTERIOR_COLORS.find((color) => color.id === selectedTeslaColorId) ??
 TESLA_EXTERIOR_COLORS[0];
+const selectedTeslaInterior =
+TESLA_INTERIOR_OPTIONS.find(
+(interior) => interior.id === selectedTeslaInteriorId,
+) ?? TESLA_INTERIOR_OPTIONS[0];
 const teslaBuildConfiguration: TeslaBuildConfiguration = {
 trimId: selectedTeslaTrimId,
 exteriorColor: selectedTeslaColor.id,
@@ -144,6 +149,14 @@ const selectedTeslaColorImages =
 product?.product_images?.filter(
 (image) => image.exterior_color === selectedTeslaColor.id,
 ) ?? [];
+const selectedTeslaInteriorImages = selectedTeslaColorImages.filter(
+(image) => image.interior_color === selectedTeslaInteriorId,
+);
+const selectedTeslaGalleryColorImages = selectedTeslaColorImages.filter(
+(image) =>
+image.interior_color === null ||
+image.interior_color === selectedTeslaInteriorId,
+);
 const selectedTeslaColorInventory = [...selectedTeslaColorImages]
 .sort((first, second) => first.sort_order - second.sort_order)
 .find((image) => image.inventory_count !== null)?.inventory_count;
@@ -191,7 +204,7 @@ const supabase = createClient();
 const { data, error: productError } = await supabase
 .from("products")
 .select(
-"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order, exterior_color, inventory_count)",
+"id, category_id, name, slug, description, price, list_price, inventory_count, image_url, premium_discount_percent, features, specs, rating_average, rating_count, product_images(id, image_url, alt_text, sort_order, exterior_color, interior_color, inventory_count)",
 )
 .eq("slug", slug)
 .eq("is_active", true)
@@ -316,10 +329,18 @@ label.toLocaleLowerCase() === "exterior"
 );
 const relatedProductsLoading = relatedProductsState.status === "idle";
 const hasSelectedTeslaColorPhotos =
-selectedTeslaColor.id === "pearl-white" || selectedTeslaColorImages.length > 0;
+selectedTeslaColor.id === "pearl-white" ||
+selectedTeslaGalleryColorImages.length > 0;
+const productImageRecord = product?.product_images?.find(
+(image) => image.image_url === product.image_url,
+);
+const canShowProductImage =
+!productImageRecord ||
+productImageRecord.interior_color === null ||
+productImageRecord.interior_color === selectedTeslaInteriorId;
 const pearlWhiteGalleryImages = product
 ? [
-...(product.image_url
+...(product.image_url && canShowProductImage
 ? [{ src: product.image_url, alt: product.name }]
 : []),
 ...[...(product.product_images ?? [])]
@@ -328,7 +349,9 @@ const pearlWhiteGalleryImages = product
 (image) =>
 image.image_url !== product.image_url &&
 (image.exterior_color === "pearl-white" ||
-image.exterior_color === null),
+image.exterior_color === null) &&
+(image.interior_color === null ||
+image.interior_color === selectedTeslaInteriorId),
 )
 .map((image) => ({
 src: image.image_url,
@@ -352,14 +375,22 @@ alt: image.alt_text?.trim() || product.name,
 ]
 : [];
 const selectedTeslaGalleryImages =
-selectedTeslaColor.id === "pearl-white" || !hasSelectedTeslaColorPhotos
+selectedTeslaGalleryColorImages.length === 0
 ? pearlWhiteGalleryImages
-: [...selectedTeslaColorImages]
+: [
+...(selectedTeslaColor.id === "pearl-white" &&
+product?.image_url &&
+canShowProductImage
+? [{ src: product.image_url, alt: product.name }]
+: []),
+...[...selectedTeslaGalleryColorImages]
 .sort((first, second) => first.sort_order - second.sort_order)
+.filter((image) => image.image_url !== product?.image_url)
 .map((image) => ({
 src: image.image_url,
 alt: image.alt_text?.trim() || product?.name || "Vehicle",
-}));
+})),
+];
 const galleryImages = isTeslaModel3
 ? selectedTeslaGalleryImages
 : productGalleryImages;
@@ -447,11 +478,17 @@ Continue Shopping
 role="status"
 className="mt-6 flex min-h-96 items-center justify-center rounded-3xl border border-slate-200 bg-white"
 >
+<div className="flex flex-col min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
 <LoaderCircle
-aria-label="Loading product"
-className="size-8 animate-spin text-emerald-700"
+aria-label="Loading products"
+className="size-7 animate-spin text-emerald-700"
 />
+<p className="text-sm m-1 font-medium text-slate-600">
+Loading your Product…
+</p>
 </div>
+</div>
+  
 ) : error ? (
 <div
 role="alert"
@@ -753,8 +790,8 @@ Includes the ${TESLA_DRIVER_ASSISTANCE_MONTHLY_ESTIMATE}/mo
 driver-assistance subscription estimate.
 </p>
 )}
-<p className="mt-2 text-xs leading-5 text-slate-500">
-Illustrative demo pricing only; not a Tesla offer or financing quote.
+<p className="mt-2 text-xs leading-5 text-black">
+  Prices are estimates and are subject to change. Actual offers and financing terms may vary.
 </p>
 </div>
 ) : (
@@ -857,7 +894,10 @@ return (
 key={interior.id}
 type="button"
 aria-pressed={isSelected}
-onClick={() => setSelectedTeslaInteriorId(interior.id)}
+onClick={() => {
+setSelectedTeslaInteriorId(interior.id);
+setSelectedImageIndex(0);
+}}
 className={`flex min-h-16 items-center justify-between gap-3 rounded-xl border p-3 text-left transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
 isSelected
 ? "border-emerald-700 bg-emerald-50 ring-2 ring-emerald-700/20"
@@ -874,6 +914,11 @@ isSelected
 );
 })}
 </div>
+<p className="mt-2 text-xs leading-5 text-slate-600">
+{selectedTeslaInteriorImages.length > 0
+? `Showing ${selectedTeslaInterior.name} interior photos for ${selectedTeslaColor.name}.`
+: `No tagged ${selectedTeslaInterior.name} interior photos are linked to ${selectedTeslaColor.name}; compatible exterior photos are shown.`}
+</p>
 </fieldset>
 <fieldset className="mt-5 border-t border-slate-200 pt-5">
 <legend className="text-sm font-semibold text-slate-950">

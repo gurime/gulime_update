@@ -100,6 +100,7 @@ const [vehicleFilters, setVehicleFilters] =
 useState<VehicleFilters>(EMPTY_VEHICLE_FILTERS);
 const activeCategory = searchParams.get("category") ?? "";
 const search = searchParams.get("search")?.trim() ?? "";
+const isNewArrivals = searchParams.get("collection") === "new-arrivals";
 const supabaseConfigured = hasSupabaseConfig();
 const { isPremium } = usePremiumStatus();
 
@@ -191,7 +192,7 @@ const normalizedSearch = search.toLocaleLowerCase();
 const maxPrice =
 vehicleFilters.maxPrice === "" ? null : Number(vehicleFilters.maxPrice);
 
-return products.filter((product) => {
+const matchingProducts = products.filter((product) => {
 const category = categories.find(
 (candidate) => candidate.id === product.category_id,
 );
@@ -223,7 +224,15 @@ searchableText.includes(normalizedSearch) &&
 matchesVehicleFilters
 );
 });
-}, [activeCategory, categories, products, search, vehicleFilters]);
+return isNewArrivals ? matchingProducts.slice(0, 8) : matchingProducts;
+}, [
+activeCategory,
+categories,
+isNewArrivals,
+products,
+search,
+vehicleFilters,
+]);
 
 const addToCart = async (product: StoreProduct) => {
 setPendingProductId(product.id);
@@ -445,12 +454,13 @@ className="grid gap-1.5 text-sm font-medium text-slate-700"
 {label}
 <select
 value={vehicleFilters[key]}
-onChange={(event) =>
+onChange={(event) => {
+const value = event.currentTarget.value;
 setVehicleFilters((current) => ({
 ...current,
-[key]: event.currentTarget.value,
-}))
-}
+[key]: value,
+}));
+}}
 className="h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 outline-none transition focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
 >
 <option value="">All {label.toLocaleLowerCase()}s</option>
@@ -474,12 +484,13 @@ min="0"
 step="1000"
 inputMode="decimal"
 value={vehicleFilters.maxPrice}
-onChange={(event) =>
+onChange={(event) => {
+const maxPrice = event.currentTarget.value;
 setVehicleFilters((current) => ({
 ...current,
-maxPrice: event.currentTarget.value,
-}))
-}
+maxPrice,
+}));
+}}
 placeholder="Any price"
 className="h-11 w-full rounded-lg border border-slate-300 bg-white pl-7 pr-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-700 focus:ring-2 focus:ring-emerald-700/20"
 />
@@ -495,7 +506,9 @@ className="mt-10 scroll-mt-40"
 <div className="mb-5 flex items-center justify-between gap-4">
 <div>
 <h2 className="text-xl font-semibold text-slate-950">
-{activeCategoryName || (search ? "Search results" : "Popular picks")}
+{isNewArrivals
+? "New Arrivals"
+: activeCategoryName || (search ? "Search results" : "Gulime Collection")}
 </h2>
 <p className="mt-1 text-sm text-slate-600">
 {loading
@@ -527,11 +540,14 @@ className="rounded-2xl border border-rose-200 bg-rose-50 p-6 text-sm text-rose-9
 {catalogError}
 </div>
 ) : loading ? (
-<div className="flex min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
+<div className="flex flex-col min-h-56 items-center justify-center rounded-2xl border border-slate-200 bg-white">
 <LoaderCircle
 aria-label="Loading products"
 className="size-7 animate-spin text-emerald-700"
 />
+<p className="text-sm m-1 font-medium text-slate-600">
+Loading your Gulime experience…
+</p>
 </div>
 ) : filteredProducts.length ? (
 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -570,6 +586,7 @@ src={product.image_url}
 alt={product.name}
 fill
 unoptimized
+loading="eager"
 sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 25vw"
 className="object-cover transition duration-500 group-hover:scale-105"
 />
