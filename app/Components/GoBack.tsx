@@ -1,4 +1,5 @@
 'use client'
+import { ArrowLeft } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
 export default function GoBack() {
@@ -8,9 +9,11 @@ return (
 <>
 <button 
 onClick={() => router.back( )}
-className="text-sm font-medium text-[#315b48] hover:underline"
+className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-emerald-900 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
+
 >
-← Go Back
+<ArrowLeft aria-hidden="true" className="size-4" />
+Go Back
 </button>
 </>
 )

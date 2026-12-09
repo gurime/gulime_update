@@ -6,17 +6,23 @@ return (
 <InfoPage
 eyebrow="Orders and returns"
 title="Returns and refunds"
-description="Gulime has not started processing purchases, returns, or refunds."
+description="Demo orders are saved for the website experience only."
 >
-<InfoSection title="Returns are not available yet">
+<InfoSection title="No real purchases are processed">
 <p>
-Checkout is not available, so Gulime cannot create an order or accept a
-return. No return window, refund timeline, or shipping label is being
-offered yet.
+Checkout can create a demo order, but it does not collect payment or
+dispatch products. Since no real purchase or shipment takes place,
+returns, refunds, and shipping labels are not available.
 </p>
 <p>
-When purchases become available, this page will explain the complete
-returns process. For other current features, see our{" "}
+For delivery estimates and demo-order details, see{" "}
+<Link className="font-semibold text-emerald-800 underline" href="/help/shipping">
+shipping and delivery
+</Link>
+{" "}or{" "}
+<Link className="font-semibold text-emerald-800 underline" href="/help/orders">
+order tracking
+</Link>. For other features, see our{" "}
 <Link className="font-semibold text-emerald-800 underline" href="/help/faq">
 frequently asked questions
 </Link>.

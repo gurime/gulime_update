@@ -42,6 +42,7 @@ import { usePremiumStatus } from "../utils/usePremiumStatus";
 import PremiumBadge from "./PremiumBadge";
 import StarRating from "./StarRating";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
+import GoBack from "./GoBack";
 
 type Product = {
 id: string;
@@ -465,6 +466,7 @@ setAddingToCart(false);
 return (
 <div className="min-h-full bg-[#f7f8f5]">
 <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+<div className="mb-6 flex items-center justify-between">
 <Link
 href="/#products"
 className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-emerald-900 hover:text-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-700"
@@ -472,6 +474,9 @@ className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-
 <ArrowLeft aria-hidden="true" className="size-4" />
 Continue Shopping
 </Link>
+<GoBack />
+  </div>
+
 
 {loading ? (
 <div

@@ -18,6 +18,8 @@ ShoppingCart,
 Sparkles,
 UserRound,
 X,
+Crown,
+Star,
 } from "lucide-react";
 import type { User } from "@supabase/supabase-js";
 import type { NavMenuItem } from "../utils/Types";
@@ -409,7 +411,6 @@ src="/images/Gulime_logo.png"
 alt="Gulime"
 width={996}
 height={237}
-priority
 className="h-auto w-28 sm:w-32"
 />
 </Link>
@@ -551,19 +552,29 @@ className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition
 </Link>
 </div>
 </section>
-<section aria-labelledby="account-coming-soon-heading" className="p-4">
-<h3 id="account-coming-soon-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
-Coming soon
+<section aria-labelledby="account-lists-heading" className="p-4">
+<h3 id="account-lists-heading" className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+Lists
 </h3>
-<div className="space-y-3">
-<p className="flex items-center gap-2 text-sm text-slate-700">
-<Package aria-hidden="true" className="size-4 text-slate-400" />
-Orders &amp; returns
-</p>
-<p className="flex items-center gap-2 text-sm text-slate-700">
-<Heart aria-hidden="true" className="size-4 text-slate-400" />
-Wishlists
-</p>
+<div className="space-y-1">
+<Link
+href="/account/wishlist"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<Heart aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Wishlist</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
+<Link
+href="/account/orders"
+onClick={closeMenus}
+className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm transition hover:bg-emerald-50 hover:text-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+>
+<Package aria-hidden="true" className="size-4 text-emerald-700" />
+<span className="flex-1">Orders &amp; delivery</span>
+<ChevronRight aria-hidden="true" className="size-4 text-slate-400 transition group-hover:translate-x-0.5" />
+</Link>
 </div>
 </section>
 </div>
@@ -705,13 +716,23 @@ setActiveMenu((current) => (current === item.id ? null : item.id));
 onNavigate={closeMenus}
 />
 ))}
+{user && isPremium ? (
 <Link
-href="/premium"
-className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#20c979] px-3 py-2 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
+href="/account"
+className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#0b9655] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#38df91] hover:text-black"
 >
-<BadgePercent aria-hidden="true" className="size-4" />
+<Crown aria-hidden="true" className="size-4" />
 Gulime Premium
 </Link>
+) : (
+<Link
+href="/premium"
+className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#0b9655] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#38df91] hover:text-black"
+>
+<Star aria-hidden="true" className="size-4" />
+Sign Up for Gulime Premium
+</Link>
+)}
 </div>
 
 {mobileMenuOpen && (
@@ -726,7 +747,7 @@ className="min-w-0 truncate text-sm font-semibold hover:text-emerald-300"
 Hello, {userDisplayName}
 {isPremium && (
 <span className="ml-2 rounded-full bg-emerald-800 px-2 py-0.5 text-[10px] font-bold uppercase text-shadow-emerald-500">
-Premium
+Gulime Premium
 </span>
 )}
 </Link>
@@ -752,14 +773,43 @@ className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibo
 Account
 </Link>
 ) : null}
+{user ? (
 <Link
-href="/premium"
+href="/account/wishlist"
 onClick={closeMenus}
+className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/10"
+>
+<Heart aria-hidden="true" className="size-4 text-emerald-300" />
+Wishlist
+</Link>
+) : null}
+{user ? (
+<Link
+href="/account/orders"
+onClick={closeMenus}
+className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold hover:bg-white/10"
+>
+<Package aria-hidden="true" className="size-4 text-emerald-300" />
+Orders &amp; delivery
+</Link>
+) : null}
+{user && isPremium ? (
+<Link
+href="/account"
 className="mb-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-semibold text-emerald-100 hover:bg-white/10 hover:text-white"
 >
-<BadgePercent aria-hidden="true" className="size-4 text-emerald-300" />
-Explore Gulime Premium
+<Crown aria-hidden="true" className="size-4" />
+Gulime Premium
 </Link>
+) : (
+<Link
+href="/premium"
+    className="inline-flex items-center gap-2 whitespace-nowrap rounded-md bg-[#0b9655] px-3 py-2 text-sm font-bold text-white transition hover:bg-[#38df91] hover:text-black"
+>
+<Star aria-hidden="true" className="size-4" />
+Sign Up for Gulime Premium
+</Link>
+)}
 <Link
 href="/#products"
 onClick={closeMenus}

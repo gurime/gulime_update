@@ -1001,17 +1001,24 @@ Order summary
 <span>Subtotal</span>
 <span className="text-red-700">{formatPrice(subtotal)}</span>
 </div>
-<button
-type="button"
-disabled
-title="Checkout is not connected yet."
-className="mt-5 min-h-11 w-full cursor-not-allowed rounded-lg bg-slate-200 px-4 py-2.5 text-sm font-bold text-slate-500"
+{cartLines.length > 0 ? (
+<Link
+href="/checkout"
+className="mt-5 flex min-h-11 w-full items-center justify-center rounded-lg bg-[#20c979] px-4 py-2.5 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
 >
-Checkout coming soon
-</button>
+Continue to checkout
+</Link>
+) : (
+<p className="mt-5 rounded-lg bg-slate-100 px-4 py-3 text-center text-sm font-semibold text-slate-500">
+Add an item to your cart to check out.
+</p>
+)}
 <p className="mt-3 text-xs leading-5 text-slate-500">
-Checkout and payment processing have not been set up yet. No
-payment can be made from this cart.
+Demo checkout saves an order but does not collect payment.
+{isPremium
+? " Premium members get free standard shipping."
+: " Standard shipping is free for Premium members."}
+{" "}Vehicle delivery takes longer.
 </p>
 <Link
 href="/"

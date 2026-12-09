@@ -6,16 +6,18 @@ return (
 <InfoPage
 eyebrow="Orders and returns"
 title="Track an order"
-description="Order tracking will be available when Gulime checkout and fulfillment are connected."
+description="Review demo orders and their estimated delivery progress."
 >
-<InfoSection title="Orders are not being shipped yet">
+<InfoSection title="Demo order tracking">
 <p>
-You can browse products and add them to your cart, but checkout is not
-configured and no purchases or shipments are created. There is
-currently no tracking number or order lookup to provide.
+Signed-in customers can place a demo order from checkout and view it
+under Account → Orders. These orders are saved for the website
+experience only: no payment is collected, products are not dispatched,
+and carrier tracking is not available.
 </p>
+<p>Vehicle delivery estimates are longer (typically 3–6 weeks). Parcel items in a mixed order may arrive earlier.</p>
 <p>
-Until ordering is available, you can continue browsing the{" "}
+Continue browsing the{" "}
 <Link className="font-semibold text-emerald-800 underline" href="/">
 Gulime marketplace
 </Link>{" "}
