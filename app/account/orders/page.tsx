@@ -164,7 +164,7 @@ Details
 <section className="mt-8 rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
 <PackageSearch aria-hidden="true" className="mx-auto size-9 text-emerald-700" />
 <h2 className="mt-4 text-xl font-semibold text-slate-950">No orders yet</h2>
-<p className="mt-2 text-sm leading-6 text-slate-600">When you place a demo order, its delivery details will appear here.</p>
+<p className="mt-2 text-sm leading-6 text-slate-600">When you place an order, its delivery details will appear here.</p>
 <Link href="/#products" className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#20c979] px-5 py-2.5 text-sm font-bold text-emerald-950 hover:bg-[#38df91]">
 Explore products
 <ArrowRight aria-hidden="true" className="size-4" />

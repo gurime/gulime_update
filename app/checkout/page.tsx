@@ -257,18 +257,18 @@ window.dispatchEvent(new Event("cart-updated"));
 router.push(`/account/orders/${encodeURIComponent(data)}?placed=1`);
 } catch (placeError: unknown) {
 const errorInfo = getOrderErrorInfo(placeError);
-console.error("Could not place the demo order.", errorInfo);
+console.error("Could not place the order.", errorInfo);
 const errorMessage = errorInfo.message?.toLowerCase() ?? "";
 if (
 errorInfo.code === "PGRST202" ||
 errorMessage.includes("place_demo_order")
 ) {
 setError(
-"The Supabase order service is missing or not in the API schema cache. Apply the demo checkout migration and reload the Supabase API schema cache.",
+"The Supabase order service is missing or not in the API schema cache. Apply the order checkout migration and reload the Supabase API schema cache.",
 );
 } else if (errorInfo.code === "42P01") {
 setError(
-"The order tables are missing from Supabase. Apply the demo checkout migration, then try again.",
+"The order tables are missing from Supabase. Apply the order checkout migration, then try again.",
 );
 } else if (errorInfo.code === "42501") {
 setError(

@@ -24,7 +24,7 @@ type Order,
 import { createClient, hasSupabaseConfig } from "../../../utils/supabase/client";
 
 const ORDER_STEPS = [
-{ status: "placed", label: "Order placed", description: "Your demo order is confirmed." },
+{ status: "placed", label: "Order placed", description: "Your order is confirmed." },
 { status: "processing", label: "Preparing order", description: "The items are being prepared for delivery." },
 { status: "shipped", label: "On the way", description: "Tracking details will appear when the order is dispatched." },
 { status: "delivered", label: "Delivered", description: "Your order has arrived." },
@@ -162,7 +162,7 @@ All orders
 <div className="flex items-start gap-3">
 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-white"><Check aria-hidden="true" className="size-5" /></span>
 <div className="min-w-0">
-<p className="text-sm font-semibold uppercase tracking-wide text-emerald-800">Demo order placed</p>
+<p className="text-sm font-semibold uppercase tracking-wide text-emerald-800">Order placed</p>
 <h1 className="mt-1 text-2xl font-semibold text-slate-950">Thanks for your order</h1>
 <p className="mt-2 text-sm leading-6 text-slate-700">Order <strong>{order.order_number}</strong> was saved on {formatOrderDate(order.created_at)}. No payment was collected.</p>
 </div>
@@ -257,7 +257,7 @@ return (
 <div className="flex justify-between gap-3 text-slate-600"><dt>Taxes</dt><dd>{order.tax_amount ? formatOrderPrice(order.tax_amount) : "Not calculated"}</dd></div>
 <div className="border-t border-slate-200 pt-3 text-base font-bold text-slate-950"><div className="flex justify-between gap-3"><dt>Total</dt><dd>{formatOrderPrice(order.total)}</dd></div></div>
 </dl>
-<p className="mt-3 text-xs leading-5 text-slate-500">Demo order only. This order has not been paid for.</p>
+<p className="mt-3 text-xs leading-5 text-slate-500">This order has not been paid for.</p>
 </section>
 </aside>
 </div>

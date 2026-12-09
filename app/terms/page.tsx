@@ -85,14 +85,17 @@ pricing. Any final price and availability must be
 confirmed before an order is submitted.
 </p>
 <p>
-Gulime does not currently support active checkout,
-payment processing, order placement, order fulfillment,
-shipping, returns, exchanges, or refunds.
+Gulime checkout can save orders to your account,
+but it does not collect payment or create a real purchase.
+Order statuses and delivery estimates are for demonstration
+only. Gulime does not currently fulfill or ship orders, or
+process returns, exchanges, or refunds.
 </p>
 <p>
 No purchase agreement or retail transaction is created
 by browsing the catalog, adding items to a shopping
-cart, or interacting with website features.
+cart, placing an order, or interacting with other
+website features.
 </p>
 </>
 ),
@@ -111,9 +114,10 @@ Membership activation does not collect payment or
 automatically renew.
 </p>
 <p>
-Checkout and payment are not currently available.
-Any future paid membership terms and pricing will be
-published separately.
+Checkout may display Premium shipping benefits, but
+it does not collect payment or arrange delivery. Any future
+paid membership terms and pricing will be published
+separately.
 </p>
 </>
 ),

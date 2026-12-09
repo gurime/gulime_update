@@ -25,12 +25,12 @@ questions: [
 {
 question: "Can I place an order?",
 answer:
-"Yes, you can place a demo order and view it in your account. Checkout does not collect payment, and no products are shipped.",
+"Yes, you can place an order and view it in your account. Checkout does not collect payment, and no products are shipped.",
 },
 {
 question: "How do shipping, tracking, returns, and refunds work?",
 answer:
-"Demo orders include estimated delivery details, but no real shipment, carrier tracking, return, or refund is processed. See the Shipping and Delivery, Track an Order, and Returns pages for details.",
+"Orders include estimated delivery details, but no shipment, carrier tracking, return, or refund is processed. See the Shipping and Delivery, Track an Order, and Returns pages for details.",
 links: [
 { href: "/help/shipping", label: "Shipping and Delivery" },
 { href: "/help/orders", label: "Order Tracking" },
@@ -169,86 +169,86 @@ className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-s
 >
 {/* Category Header */}
 <div className="flex items-center gap-3 border-b border-slate-100 bg-linear-to-r from-emerald-50 to-white px-6 py-5 sm:px-8">
-  <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
-    <CategoryIcon className="size-5 text-emerald-800" />
-  </div>
+<div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-emerald-100">
+<CategoryIcon className="size-5 text-emerald-800" />
+</div>
 
-  <div>
-    <h2 className="text-lg font-bold text-slate-950">
-      {category.title}
-    </h2>
-    <p className="text-sm text-slate-600">
-      {category.description}
-    </p>
-  </div>
+<div>
+<h2 className="text-lg font-bold text-slate-950">
+{category.title}
+</h2>
+<p className="text-sm text-slate-600">
+{category.description}
+</p>
+</div>
 </div>
 
 {/* Accordion Questions */}
 <div className="divide-y divide-slate-100 px-6 sm:px-8">
-  {category.questions.map((item) => {
-    const isOpen = openQuestion === item.question;
-    const answerId = `faq-${categories.indexOf(category)}-${category.questions.indexOf(item)}`;
+{category.questions.map((item) => {
+const isOpen = openQuestion === item.question;
+const answerId = `faq-${categories.indexOf(category)}-${category.questions.indexOf(item)}`;
 
-    return (
-      <div key={item.question} className="py-1">
-        <button
-          type="button"
-          aria-expanded={isOpen}
-          aria-controls={answerId}
-          onClick={() =>
-            setOpenQuestion(isOpen ? null : item.question)
-          }
-          className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left transition group"
-        >
-          <span className="text-sm font-semibold leading-6 text-slate-800 transition group-hover:text-emerald-800 sm:text-base">
-            {item.question}
-          </span>
+return (
+<div key={item.question} className="py-1">
+<button
+type="button"
+aria-expanded={isOpen}
+aria-controls={answerId}
+onClick={() =>
+setOpenQuestion(isOpen ? null : item.question)
+}
+className="flex min-h-16 w-full items-center justify-between gap-4 py-4 text-left transition group"
+>
+<span className="text-sm font-semibold leading-6 text-slate-800 transition group-hover:text-emerald-800 sm:text-base">
+{item.question}
+</span>
 
-          <span
-            className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition ${
-              isOpen
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-800"
-            }`}
-          >
-            <ChevronDown
-              className={`size-5 transition-transform duration-200 ${
-                isOpen ? "rotate-180" : ""
-              }`}
-            />
-          </span>
-        </button>
+<span
+className={`flex size-9 shrink-0 items-center justify-center rounded-xl transition ${
+isOpen
+? "bg-emerald-100 text-emerald-800"
+: "bg-slate-100 text-slate-500 group-hover:bg-emerald-50 group-hover:text-emerald-800"
+}`}
+>
+<ChevronDown
+className={`size-5 transition-transform duration-200 ${
+isOpen ? "rotate-180" : ""
+}`}
+/>
+</span>
+</button>
 
-        {isOpen && (
-          <div
-            id={answerId}
-            className="pb-5 pr-2"
-          >
-            <div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
-              <p className="text-sm leading-7 text-slate-600">
-                {item.answer}
-              </p>
+{isOpen && (
+<div
+id={answerId}
+className="pb-5 pr-2"
+>
+<div className="rounded-2xl bg-slate-50 p-4 sm:p-5">
+<p className="text-sm leading-7 text-slate-600">
+{item.answer}
+</p>
 
-              {item.links && (
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {item.links.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
-                    >
-                      {link.label}
-                      <ArrowRight className="size-3.5" />
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  })}
+{item.links && (
+<div className="mt-4 flex flex-wrap gap-2">
+{item.links.map((link) => (
+<Link
+key={link.href}
+href={link.href}
+className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-emerald-200 bg-white px-3 py-2 text-xs font-bold text-emerald-800 transition hover:bg-emerald-50"
+>
+{link.label}
+<ArrowRight className="size-3.5" />
+</Link>
+))}
+</div>
+)}
+</div>
+</div>
+)}
+</div>
+);
+})}
 </div>
 </section>
 );
@@ -304,50 +304,50 @@ Explore more Gulime resources.
 <nav className="mt-4 space-y-1">
 {[
 {
-  href: "/help",
-  label: "Help Center",
-  icon: Headphones,
+href: "/help",
+label: "Help Center",
+icon: Headphones,
 },
 {
-  href: "/account",
-  label: "My Account",
-  icon: UserRound,
+href: "/account",
+label: "My Account",
+icon: UserRound,
 },
 {
-  href: "/account/orders",
-  label: "Order History",
-  icon: PackageSearch,
+href: "/account/orders",
+label: "Order History",
+icon: PackageSearch,
 },
 {
-  href: "/premium",
-  label: "Gulime Premium",
-  icon: ShieldCheck,
+href: "/premium",
+label: "Gulime Premium",
+icon: ShieldCheck,
 },
 {
-  href: "/sell",
-  label: "Sell on Gulime",
-  icon: Store,
+href: "/sell",
+label: "Sell on Gulime",
+icon: Store,
 },
 {
-  href: "/privacy",
-  label: "Privacy Policy",
-  icon: CreditCard,
+href: "/privacy",
+label: "Privacy Policy",
+icon: CreditCard,
 },
 ].map((link) => {
 const Icon = link.icon;
 
 return (
-  <Link
-    key={link.href}
-    href={link.href}
-    className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
-  >
-    <span className="flex items-center gap-3">
-      <Icon className="size-4" />
-      {link.label}
-    </span>
-    <ArrowRight className="size-4" />
-  </Link>
+<Link
+key={link.href}
+href={link.href}
+className="flex items-center justify-between rounded-xl px-3 py-3 text-sm font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-800"
+>
+<span className="flex items-center gap-3">
+<Icon className="size-4" />
+{link.label}
+</span>
+<ArrowRight className="size-4" />
+</Link>
 );
 })}
 </nav>

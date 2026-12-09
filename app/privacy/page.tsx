@@ -49,10 +49,10 @@ icon: FileText,
 content: (
 <p>
 Information supports the features you choose to use, including
-account and cart functionality, recording newsletter signups, and
-saving contact messages for review. Newsletter delivery and contact
-email notifications are not connected, so submitting a form does not
-guarantee a follow-up.
+account and cart functionality, saving order and delivery
+details, recording newsletter signups, and saving contact messages
+for review. Newsletter delivery and contact email notifications are
+not connected, so submitting a form does not guarantee a follow-up.
 </p>
 ),
 },
@@ -69,9 +69,10 @@ project administrators. Supabase processes information to provide
 those services under its own terms and privacy documentation.
 </p>
 <p>
-Gulime does not currently support purchases, checkout, or payment
-processing, and newsletter email is not enabled. We do not sell
-contact form submissions.
+Gulime does not process purchases or payments. Checkout may save
+order and delivery details to the configured project, and
+newsletter email is not enabled. We do not sell contact form
+submissions.
 </p>
 </>
 ),

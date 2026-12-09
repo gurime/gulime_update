@@ -3,7 +3,6 @@ import {
 ArrowRight,
 BookOpen,
 ClipboardList,
-Package,
 RefreshCcw,
 Truck,
 MessageCircle,
@@ -16,8 +15,8 @@ const helpTopics = [
 {
 title: "Orders & Tracking",
 description:
-"Learn about order placement, order status, and tracking information.",
-note: "Checkout and order fulfillment are not available yet.",
+"Learn how to view your orders, check delivery estimates, and understand tracking limitations.",
+note: "Checkout saves order details without collecting payment or shipping products.",
 href: "/help/orders",
 icon: ClipboardList,
 },
@@ -177,8 +176,9 @@ Features currently in development
 </h3>
 <p className="mt-2 text-sm leading-6 text-slate-600">
 Checkout, order processing, shipping, and refunds are
-not yet active. Some marketplace experiences may be
-available for demonstration purposes only.
+not active for purchases. Checkout can save orders to
+your account, but no payment is collected and no products
+are shipped.
 </p>
 </div>
 </div>

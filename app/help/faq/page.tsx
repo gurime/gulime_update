@@ -25,12 +25,12 @@ questions: [
 {
 question: "Can I place an order?",
 answer:
-"Yes, you can place a demo order and view it in your account. Checkout does not collect payment, and no products are shipped.",
+"Yes, you can place an order and view it in your account. Checkout does not collect payment, and no products are shipped.",
 },
 {
 question: "How do shipping, tracking, returns, and refunds work?",
 answer:
-"Demo orders include estimated delivery details, but no real shipment, carrier tracking, return, or refund is processed. See the Shipping and Delivery, Track an Order, and Returns pages for details.",
+"Orders include estimated delivery details, but no shipment, carrier tracking, return, or refund is processed. See the Shipping and Delivery, Track an Order, and Returns pages for details.",
 links: [
 { href: "/help/shipping", label: "Shipping and Delivery" },
 { href: "/help/orders", label: "Order Tracking" },

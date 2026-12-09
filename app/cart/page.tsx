@@ -1014,7 +1014,7 @@ Add an item to your cart to check out.
 </p>
 )}
 <p className="mt-3 text-xs leading-5 text-slate-500">
-Demo checkout saves an order but does not collect payment.
+Checkout saves your order but does not collect payment.
 {isPremium
 ? " Premium members get free standard shipping."
 : " Standard shipping is free for Premium members."}

@@ -38,7 +38,7 @@ className="mt-6 h-auto w-64 max-w-full"
 More value on the finds you love.
 </h1>
 <p className="mt-5 max-w-xl text-base leading-7 text-white/75">
-Gulime Premium members get special pricing on selected products and free standard shipping in demo checkout.
+Gulime Premium members get special pricing on selected products and free standard shipping at checkout.
 </p>
 <PremiumMembershipAction />
 </div>
@@ -78,7 +78,7 @@ The Tesla Model 3 Long Range.
 {[
 "Special pricing on products marked with the Gulime Premium badge.",
 "Premium savings are shown in your cart when your membership is active.",
-"Free standard shipping and waived vehicle delivery fees are available in demo checkout for active members. Express upgrades are not included.",
+"Free standard shipping and waived vehicle delivery fees are available at checkout for active members. Express upgrades are not included.",
 "More eligible products can be added as the catalog grows.",
 ].map((benefit) => (
 <div
@@ -92,8 +92,8 @@ className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p
 </div>
 <p className="mt-8 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-950">
 The membership is free for 30 days. Activate it from your account;
-there is no payment or automatic renewal. Shipping benefits are demo
-estimates only; Gulime does not dispatch orders.
+there is no payment or automatic renewal. Shipping benefits are estimates
+only; Gulime does not dispatch orders.
 </p>
 </section>
 </div>
