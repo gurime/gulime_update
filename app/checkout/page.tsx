@@ -306,7 +306,7 @@ Back to cart
 </div>
 <div className="mt-5 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
 <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-<p><strong>Demo checkout:</strong> this creates a sample order only. No payment information is requested or collected, and no charge is made.</p>
+<p> No payment information is requested or collected, and no charge is made.</p>
 </div>
 
 {error && <p role="alert" className="mt-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-900">{error}</p>}
@@ -322,7 +322,7 @@ Back to cart
 ) : !user ? (
 <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 <h2 className="text-xl font-semibold text-slate-950">Sign in to check out</h2>
-<p className="mt-2 text-sm leading-6 text-slate-600">Sign in to place this demo order and save it to your order history.</p>
+<p className="mt-2 text-sm leading-6 text-slate-600">Sign in to place your order and save it to your order history.</p>
 <Link href="/login?redirect=%2Fcheckout" className="mt-5 inline-flex min-h-11 items-center rounded-lg bg-[#20c979] px-5 py-2.5 text-sm font-bold text-emerald-950 hover:bg-[#38df91]">Sign in</Link>
 </section>
 ) : !lines.length ? (
@@ -435,14 +435,14 @@ return (
 <div className="mt-4 space-y-3 text-sm">
 <div className="flex justify-between text-slate-600"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
 <div className="flex justify-between text-slate-600"><span>Shipping</span><span>{shippingAmount === 0 ? "Free" : formatPrice(shippingAmount)}</span></div>
-<div className="flex justify-between text-slate-600"><span>Taxes</span><span>Not calculated in demo</span></div>
+<div className="flex justify-between text-slate-600"><span>Taxes</span><span>Not calculated</span></div>
 </div>
 <div className="my-4 border-t border-slate-200" />
 <div className="flex justify-between text-base font-bold text-slate-950"><span>Order total</span><span>{formatPrice(total)}</span></div>
-<p className="mt-2 text-xs leading-5 text-slate-500">Displayed total excludes tax. This demo order does not collect payment.</p>
+<p className="mt-2 text-xs leading-5 text-slate-500">Displayed total excludes tax. We currently do not collect payment.</p>
 <button type="submit" disabled={placingOrder || !lines.length} className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-[#20c979] px-4 py-3 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91] disabled:cursor-not-allowed disabled:opacity-60">
 {placingOrder && <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />}
-{placingOrder ? "Placing demo order…" : "Place demo order"}
+{placingOrder ? "Placing order…" : "Place order"}
 </button>
 </aside>
 </form>
