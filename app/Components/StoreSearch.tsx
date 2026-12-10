@@ -14,6 +14,7 @@ id: string;
 name: string;
 price: number;
 image_url: string | null;
+slug: string;
 premium_discount_percent: number;
 };
 
@@ -44,7 +45,7 @@ const timer = window.setTimeout(() => {
 const findProducts = async () => {
 const { data, error } = await createClient()
 .from("products")
-.select("id, name, price, image_url, premium_discount_percent")
+.select("id, name, slug, price, image_url, premium_discount_percent")
 .eq("is_active", true)
 .ilike("name", `%${term}%`)
 .order("name")
@@ -171,7 +172,7 @@ Searching Gulime...
 {suggestions.map((product) => (
 <li key={product.id}>
 <Link
-href={`/?search=${encodeURIComponent(product.name)}#products`}
+href={`/products/${encodeURIComponent(product.slug)}`}
 onClick={() => setSearchOpen(false)}
 className="flex items-center gap-3 px-4 py-3 text-sm transition hover:bg-emerald-50"
 >
@@ -213,8 +214,7 @@ getPremiumPrice(product.price, product.premium_discount_percent),
 </ul>
 ) : configured ? (
 <p role="status" className="px-4 py-4 text-sm text-slate-600">
-No matching products yet. Try another search or check that the
- Gulime Collection has been added to Supabase.
+No matching products yet.
 </p>
 ) : (
 <p role="status" className="px-4 py-4 text-sm text-slate-600">

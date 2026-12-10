@@ -158,10 +158,10 @@ className="absolute -bottom-24 -left-10 size-72 rounded-full bg-white/35 blur-2x
 )}
 <div className="absolute inset-x-0 bottom-0 bg-linear-to-t from-slate-950/75 to-transparent p-5 pt-16 sm:p-7 sm:pt-20">
 <p className="text-xs font-semibold uppercase tracking-wider text-white/75">
-{slide.product ? "A Gulime pick" : "Discover something new"}
+{slide.product ? "Gulime pick" : "Discover something Amazing"}
 </p>
 <p className="mt-1 text-lg font-bold text-white sm:text-xl">
-{slide.product?.name ?? "A collection made to explore"}
+{slide.product?.name ?? "Browse the Gulime collection"}
 </p>
 </div>
 </div>
