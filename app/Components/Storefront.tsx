@@ -5,14 +5,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {
-ArrowRight,
-Check,
 LoaderCircle,
-PackageCheck,
 RotateCcw,
 SlidersHorizontal,
 ShoppingBag,
-Sparkles,
 } from "lucide-react";
 import { addProductToCart } from "../utils/cart";
 import { getActiveDealPrices, getBestProductPrice } from "../utils/deals";
@@ -20,7 +16,10 @@ import { getDefaultTeslaExteriorColor } from "../utils/teslaColors";
 import { usePremiumStatus } from "../utils/usePremiumStatus";
 import PremiumBadge from "./PremiumBadge";
 import StarRating from "./StarRating";
+import StorefrontHero from "./StorefrontHero";
 import { createClient, hasSupabaseConfig } from "../utils/supabase/client";
+
+type StorefrontCollection = "all" | "featured" | "popular";
 
 type StoreCategory = {
 id: string;
@@ -45,7 +44,21 @@ rating_average: number;
 rating_count: number;
 deal_price: number | null;
 deal_discount_percent: number;
+is_featured: boolean;
+featured_rank: number;
+is_popular: boolean;
+popular_rank: number;
 };
+
+type CatalogProduct = Omit<
+StoreProduct,
+| "deal_price"
+| "deal_discount_percent"
+| "is_featured"
+| "featured_rank"
+| "is_popular"
+| "popular_rank"
+>;
 
 type VehicleSpecKey = "Make" | "Year" | "Condition" | "Drivetrain";
 
@@ -87,13 +100,18 @@ currency: "USD",
 }).format(price);
 }
 
-export default function Storefront() {
+export default function Storefront({
+collection = "all",
+}: {
+collection?: StorefrontCollection;
+}) {
 const router = useRouter();
 const searchParams = useSearchParams();
 const [categories, setCategories] = useState<StoreCategory[]>([]);
 const [products, setProducts] = useState<StoreProduct[]>([]);
 const [loading, setLoading] = useState(hasSupabaseConfig());
 const [error, setError] = useState<string | null>(null);
+const [collectionError, setCollectionError] = useState<string | null>(null);
 const [pendingProductId, setPendingProductId] = useState<string | null>(null);
 const [notice, setNotice] = useState<string | null>(null);
 const [vehicleFilters, setVehicleFilters] =
@@ -111,7 +129,7 @@ let isMounted = true;
 const supabase = createClient();
 
 const loadCatalog = async () => {
-const [categoryResult, productResult] = await Promise.all([
+const [categoryResult, productResult, collectionResult] = await Promise.all([
 supabase
 .from("categories")
 .select("id, name, slug, description")
@@ -123,6 +141,10 @@ supabase
 )
 .eq("is_active", true)
 .order("created_at", { ascending: false }),
+supabase
+.from("products")
+.select("id, is_featured, featured_rank, is_popular, popular_rank")
+.eq("is_active", true),
 ]);
 
 if (!isMounted) return;
@@ -132,7 +154,18 @@ const queryError = categoryResult.error ?? productResult.error;
 console.error("Could not load the product catalog.", queryError);
 setError("We couldn't load the catalog. Please try again later.");
 } else {
-const loadedProducts = (productResult.data ?? []) as StoreProduct[];
+const loadedProducts = (productResult.data ?? []) as CatalogProduct[];
+const collectionFlags = new Map(
+(collectionResult.data ?? []).map((product) => [product.id, product]),
+);
+if (collectionResult.error) {
+console.error("Could not load featured and popular product collections.", collectionResult.error);
+setCollectionError(
+"Featured and popular lists are being set up. You can still browse all available products.",
+);
+} else {
+setCollectionError(null);
+}
 const dealPrices = await getActiveDealPrices(
 loadedProducts.map((product) => product.id),
 );
@@ -143,6 +176,10 @@ loadedProducts.map((product) => {
 const deal = dealPrices.get(product.id);
 return {
 ...product,
+is_featured: collectionFlags.get(product.id)?.is_featured ?? false,
+featured_rank: collectionFlags.get(product.id)?.featured_rank ?? 0,
+is_popular: collectionFlags.get(product.id)?.is_popular ?? false,
+popular_rank: collectionFlags.get(product.id)?.popular_rank ?? 0,
 deal_price: deal?.deal_price ?? null,
 deal_discount_percent: deal?.discount_percent ?? 0,
 };
@@ -224,10 +261,21 @@ searchableText.includes(normalizedSearch) &&
 matchesVehicleFilters
 );
 });
-return isNewArrivals ? matchingProducts.slice(0, 8) : matchingProducts;
+const collectionProducts =
+collection === "featured"
+? matchingProducts
+    .filter((product) => product.is_featured)
+    .sort((first, second) => first.featured_rank - second.featured_rank)
+: collection === "popular"
+? matchingProducts
+    .filter((product) => product.is_popular)
+    .sort((first, second) => first.popular_rank - second.popular_rank)
+: matchingProducts;
+return isNewArrivals ? collectionProducts.slice(0, 8) : collectionProducts;
 }, [
 activeCategory,
 categories,
+collection,
 isNewArrivals,
 products,
 search,
@@ -275,6 +323,20 @@ const activeCategoryDescription = categories.find(
 )?.description;
 const catalogError =
 error ?? (!supabaseConfigured ? "The product catalog is not connected yet." : null);
+const featuredSpotlight = useMemo(
+() =>
+products
+.filter((product) => product.is_featured)
+.sort((first, second) => first.featured_rank - second.featured_rank)[0] ?? null,
+[products],
+);
+const popularSpotlight = useMemo(
+() =>
+products
+.filter((product) => product.is_popular)
+.sort((first, second) => first.popular_rank - second.popular_rank)[0] ?? null,
+[products],
+);
 const catalogHref = (categorySlug?: string) => {
 const params = new URLSearchParams();
 if (search) params.set("search", search);
@@ -285,79 +347,39 @@ return `/${query ? `?${query}` : ""}#products`;
 
 return (
 <div className="min-h-full bg-[#f7f8f5]">
-<section className="relative isolate overflow-hidden bg-[#073b32] text-white">
-<div
-aria-hidden="true"
-className="absolute -right-28 -top-40 size-120 rounded-full bg-emerald-400/15 blur-3xl"
+{collection === "all" && (
+<StorefrontHero
+featuredProduct={featuredSpotlight}
+popularProduct={popularSpotlight}
 />
-<div className="relative mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:py-24">
-<div className="max-w-2xl">
-<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-emerald-100">
-<Sparkles aria-hidden="true" className="size-4" />
-A better way to shop
-</span>
-<h1 className="mt-6 text-4xl font-semibold tracking-tight sm:text-5xl lg:text-6xl">
-Find a little more of what you love.
+)}
+{collection !== "all" && (
+<section className="border-b border-slate-200 bg-white">
+<div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+<p className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-800">
+{collection === "featured" ? "Curated collection" : "Gulime highlights"}
+</p>
+<h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+{collection === "featured" ? "Featured Products" : "Popular Products"}
 </h1>
-<p className="mt-5 max-w-xl text-base leading-7 text-white/75 sm:text-lg">
-Thoughtful everyday finds, easy to browse and all in one place.
-Start with our Gulime Collection while the shelves get stocked.
+<p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+{collection === "featured"
+? "Explore a handpicked selection from across the Gulime catalog."
+: "Browse products selected for the Gulime popular collection."}
 </p>
-<div className="mt-8 flex flex-wrap gap-3">
-<a
-href="#products"
-className="inline-flex items-center gap-2 rounded-lg bg-[#20c979] px-5 py-3 text-sm font-bold text-emerald-950 transition hover:bg-[#38df91]"
->
-Shop the Gulime Collection
-<ArrowRight aria-hidden="true" className="size-4" />
-</a>
-<Link
-href="/cart"
-className="inline-flex items-center gap-2 rounded-lg border border-white/25 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
->
-<ShoppingBag aria-hidden="true" className="size-4" />
-View your cart
-</Link>
-</div>
-<div className="mt-9 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/75">
-<span className="inline-flex items-center gap-2">
-<PackageCheck
-aria-hidden="true"
-className="size-4 text-emerald-300"
-/>
-Inventory-aware shopping
-</span>
-<span className="inline-flex items-center gap-2">
-<Check
-aria-hidden="true"
-className="size-4 text-emerald-300"
-/>
-Save items for later
-</span>
-</div>
-</div>
-<div className="hidden justify-self-end lg:block">
-<div className="grid w-100 grid-cols-2 gap-4">
-<div className="rounded-3xl bg-[#d6efe1] p-5 text-emerald-950">
-<p className="text-sm font-semibold">Discover</p>
-<p className="mt-12 text-3xl font-semibold">Good finds.</p>
-<p className="mt-2 text-sm text-emerald-900/70">
-Across the categories you love.
-</p>
-</div>
-<div className="mt-10 rounded-3xl bg-[#f4d8ad] p-5 text-amber-950">
-<p className="text-sm font-semibold">Shop easy</p>
-<p className="mt-12 text-3xl font-semibold">Your way.</p>
-<p className="mt-2 text-sm text-amber-950/70">
-Keep your favorites close.
-</p>
-</div>
-</div>
-</div>
 </div>
 </section>
+)}
+{collectionError && (
+<p
+role="status"
+className="mx-auto max-w-7xl px-4 pt-5 text-sm text-amber-900 sm:px-6"
+>
+{collectionError}
+</p>
+)}
 
-<section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14">
+<section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 ">
 <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
 <div>
 <p className="text-sm font-semibold uppercase tracking-[0.15em] text-emerald-800">
@@ -506,7 +528,11 @@ className="mt-10 scroll-mt-40"
 <div className="mb-5 flex items-center justify-between gap-4">
 <div>
 <h2 className="text-xl font-semibold text-slate-950">
-{isNewArrivals
+{collection === "featured"
+? "Featured Products"
+: collection === "popular"
+? "Popular Products"
+: isNewArrivals
 ? "New Arrivals"
 : activeCategoryName || (search ? "Search results" : "Gulime Collection")}
 </h2>
@@ -683,19 +709,32 @@ className="mx-auto size-9 text-slate-400"
 />
 <h3 className="mt-4 text-lg font-semibold text-slate-950">
 {products.length
-? activeCategory === "vehicles"
+? collection === "featured"
+? "No products are featured right now."
+: collection === "popular"
+? "No popular products are available right now."
+: activeCategory === "vehicles"
 ? "No vehicles match those filters."
- : "No items match that search."
+: "No items match that search."
 : "We're stocking the shelves."}
 </h3>
 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-600">
 {products.length
-? activeCategory === "vehicles"
+? collection === "featured" || collection === "popular"
+? "Check back soon, or browse the full Gulime collection."
+ : activeCategory === "vehicles"
 ? "Adjust the vehicle filters or clear them to see more listings."
- : "Try another search or browse all departments."
+: "Try another search or browse all departments."
 : "The Gulime Collection will appear here once it has been added to the catalog."}
 </p>
-{(activeCategory || search) && (
+{collection !== "all" ? (
+<Link
+href="/#products"
+className="mt-5 inline-flex rounded-lg bg-emerald-800 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-900"
+>
+Browse all products
+</Link>
+) : (activeCategory || search) ? (
 <button
 type="button"
 onClick={() => {
@@ -705,7 +744,7 @@ className="mt-5 rounded-lg px-4 py-2 text-sm font-semibold text-emerald-800 tran
 >
 Browse all departments
 </button>
-)}
+): null}
 </div>
 )}
 </div>
